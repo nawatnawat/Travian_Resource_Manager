@@ -2399,7 +2399,7 @@ function helpData(){
       <li><b>2. Sending villages</b>: towns in your profile or friends' villages from map.sql · set the slowest unit, Tournament Square, hero boots (if the hero goes) and speed artefact</li>
       <li><b>3. Margin</b>: 1 / 3 / 5 / 10 minutes · troops land at the set time − margin</li>
       <li><b>4. Who sends where</b>: tap a name to switch a pair on/off · tap the time to type the travel time yourself (e.g. from the game's send page), marked ✎</li>
-      <li><b>Send plan</b>: sorted by send time with a countdown · rally point links (friends' villages work while sitting that account) open the send-troops page to the target; choose troops and confirm in the game yourself · 📋 copy the plan grouped by player for friends</li></ul>`)],
+      <li><b>Send plan</b>: sorted by send time with a countdown · rally point links (friends’ villages work while sitting that account) open the send-troops page to the target; choose troops and confirm in the game yourself · 📋 copy the plan grouped by player for friends</li></ul>`)],
   ['h-csc',L('🔍 สอดข้าว','🔍 Crop scouter'),L(`<ul><li><b>ใช้ทำอะไร</b>: เดาว่าทหารในเมืองของเขากินข้าวชั่วโมงละเท่าไร จากการสอด 2 ครั้ง</li>
       <li><b>วิธีใช้</b>: สอดโอเอซิสหรือเมืองของเขา 2 ครั้ง ห่างกันไม่กี่วินาที · ใส่ข้าวที่เห็นทั้ง 2 ครั้ง และวินาทีที่ห่างกัน · ตั้งชนิดเมือง โอเอซิสข้าว ทุ่งข้าว Lv ที่เดา โรงสี เบเกอรี่ การประปา ทอง และความเร็ว</li>
       <li><b>สอดที่</b>: โอเอซิส = รายงานเห็นแค่ 10% ของเมือง แอปคูณ 10 ให้ · เมือง = ใช้ตามที่เห็น</li>
@@ -4578,7 +4578,7 @@ function dsnHTML(){const L=LN,d=dsnCfg(),tribes=Object.keys(TRIBES).filter(x=>x!
    ${mx?`<h4>4. ${L('ใครส่งไปไหน','Who sends where')}</h4><p class="note">${L('แตะชื่อเพื่อเปิด/ปิด · แตะเวลาเพื่อพิมพ์เวลาเดินทางเอง (✎)','Tap a name to switch it on/off · tap the time to type the travel time yourself (✎)')}</p>${mx}`:''}
   </section>
   <section class="box"><h3>⏱️ ${L('แผนส่ง เรียงตามเวลา','Send plan by time')}</h3>${plan}
-   <p class="note">${L('เวลาตามนาฬิกาเครื่องนี้ (ตั้งเขตเวลาในเกมให้ตรงกับเครื่อง) · ลิงก์จุดรวมพลเปิดหน้าส่งทหารไปพิกัดเป้าหมาย (เมืองเพื่อน ใช้ได้ตอนล็อกอินบัญชีนั้น เช่น Sit) ต้องเลือกทหารและกดยืนยันในเกมเอง','Times use this device’s clock (set the game time zone to match) · rally point links (friends' villages work while you are logged into that account, e.g. as sitter) open the send-troops page to the target; choose troops and confirm in the game yourself')}</p></section>`;}
+   <p class="note">${L('เวลาตามนาฬิกาเครื่องนี้ (ตั้งเขตเวลาในเกมให้ตรงกับเครื่อง) · ลิงก์จุดรวมพลเปิดหน้าส่งทหารไปพิกัดเป้าหมาย (เมืองเพื่อน ใช้ได้ตอนล็อกอินบัญชีนั้น เช่น Sit) ต้องเลือกทหารและกดยืนยันในเกมเอง','Times use this device’s clock (set the game time zone to match) · rally point links (friends’ villages work while you are logged into that account, e.g. as sitter) open the send-troops page to the target; choose troops and confirm in the game yourself')}</p></section>`;}
 
 const CSC_D={n:15,o:0,lv:10,ww:0,mill:5,bake:5,gold:0,spd:0,oa:1,a:'',b:'',sec:10,kn:0};
 function cscCfg(){S.csc=Object.assign({},CSC_D,S.csc||{});return S.csc;}
