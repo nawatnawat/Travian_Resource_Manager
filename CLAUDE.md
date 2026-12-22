@@ -27,7 +27,7 @@ Two single-file web apps for a Thai Travian player (server ts21.x2.asia.travian.
 ## Change Log
 - Entry: `[ver, main TH text, '.1–.N', TH summary, EN summary]`.
 - New x.y.0: insert at index 0 as `["x.y.0", th, "", "", ""]` and add `CHANGELOG_EN['x.y.0']`.
-- Patch: `arr[0]=[newver, e[1], ".1–.N", e[3]+"\n• …", e[4]+"\n• …"]`.
+- Patch (e.g. .4 → .5): **rewrite the whole summary of x.y.0–.N again every time**, never just append a line. Put the new 3–5 bullets in `e[1]` and `CHANGELOG_EN['x.y.0']`, set `e[2]=".1–.N"`, and leave `e[3]`/`e[4]` empty: `arr[0]=[newver, newTH, ".1–.N", "", ""]`.
 - Edit with Python `json.loads` / `json.dumps(ensure_ascii=False)`. No raw `"` inside strings.
 - **Summary format (always):** short bullets, 3–5 per version, one line each, about what the user can do, not how it was built. Lines start with `• ` and an emoji, joined with `\n`. Example:
   ```
