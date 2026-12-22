@@ -3,6 +3,7 @@
 #   1) รวมรายชื่อเซิร์ฟเวอร์ = FIXED_SERVERS + เซิร์ฟเวอร์ที่ผู้ใช้แอปเลือกใช้ใน 30 วันล่าสุด (อ่านจาก Firestore "mapServers")
 #   2) ดาวน์โหลด map.sql ของแต่ละเซิร์ฟเวอร์ · ถ้าวันนี้ดาวน์โหลดไม่สำเร็จ ใช้ไฟล์เมื่อวานแทน
 #   3) เก็บไว้ใน branch "mapdata" (เฉพาะฉบับล่าสุด รีโพไม่โตขึ้นทุกวัน)
+#   4) <เซิร์ฟเวอร์>.pop.json = ประชากรแต่ละหมู่บ้านย้อนหลัง 7 วัน (สำหรับหาเมืองร้าง) เขียนทับทุกวัน
 # แอปดึงจาก https://raw.githubusercontent.com/<ชื่อ>/<รีโพ>/mapdata/<เซิร์ฟเวอร์>.sql เองเมื่อดึงตรงจากเกมไม่ได้
 
 name: map.sql mirror
@@ -170,6 +171,68 @@ jobs:
                   idx[host] = {'at': (prev.get(host) or {}).get('at') or old}
           json.dump(idx, open('out/_index.json', 'w'), indent=1)
           print(json.dumps(idx, indent=1))
+          PY
+
+      - name: Population history, last 7 days (for the inactive finder)
+        continue-on-error: true   # never block publishing map.sql
+        # out/<server>.pop.json = {"d":[dates],"p":{village id:[population per date]}} · small, replaced every day, the repo does not grow
+        run: |
+          python3 - <<'PY'
+          # pop history: out/<host>.pop.json = {"d":[dates, oldest→newest, max 7],"p":{vid:[pop per date, null = no village that day]}}
+          import json, os, datetime, re
+          KEEP = int(os.environ.get('POP_DAYS', '7'))
+          def rows(path):
+              for line in open(path, encoding='utf-8', errors='replace'):
+                  i = line.find('VALUES (')
+                  if i < 0: continue
+                  s = line[i+8:line.rfind(')')]
+                  out, cur, q, esc = [], '', False, False
+                  for ch in s:
+                      if q:
+                          if esc: cur += ch; esc = False
+                          elif ch == '\\': esc = True
+                          elif ch == "'": q = False
+                          else: cur += ch
+                      elif ch == "'": q = True
+                      elif ch == ',': out.append(cur); cur = ''
+                      else: cur += ch
+                  out.append(cur)
+                  if len(out) > 10:
+                      try: yield out[4].strip(), int(out[10])
+                      except ValueError: pass
+          today = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
+          import shutil
+          def one(host, st):
+              src = 'prev/%s.pop.json' % host
+              try: old = json.load(open(src))
+              except Exception: old = {'d': [], 'p': {}}
+              if st != 'ok':                       # not downloaded today: keep the history as it is
+                  if st == 'kept' and old['d']: json.dump(old, open('out/%s.pop.json' % host, 'w'), separators=(',', ':'))
+                  return
+              d, p = list(old.get('d', [])), old.get('p', {})
+              if d and d[-1] == today:             # second download on the same day: replace that day
+                  d.pop(); p = {k: v[:-1] for k, v in p.items()}
+              n = len(d)
+              cur = dict(rows('out/%s.sql' % host))
+              new = {}
+              for vid in set(p) | set(cur):
+                  arr = (p.get(vid) or [None] * n)[:n]
+                  arr += [None] * (n - len(arr))
+                  arr.append(cur.get(vid))
+                  new[vid] = arr
+              d.append(today)
+              if len(d) > KEEP:
+                  cut = len(d) - KEEP; d = d[cut:]; new = {k: v[cut:] for k, v in new.items()}
+              new = {k: v for k, v in new.items() if any(x is not None for x in v)}   # villages gone for all kept days: drop
+              json.dump({'d': d, 'p': new}, open('out/%s.pop.json' % host, 'w'), separators=(',', ':'))
+              print('pop history %s: %d days, %d villages' % (host, len(d), len(new)))
+          for line in open('status.txt'):
+              host, st = line.split()
+              try:
+                  one(host, st)
+              except Exception as e:
+                  print('::warning::pop history failed for %s: %s' % (host, e))
+                  if os.path.exists('prev/%s.pop.json' % host): shutil.copy('prev/%s.pop.json' % host, 'out/%s.pop.json' % host)
           PY
 
       - name: Publish to the mapdata branch (latest copy only)
