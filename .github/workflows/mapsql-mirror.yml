@@ -180,7 +180,7 @@ jobs:
           python3 - <<'PY'
           # pop history: out/<host>.pop.json = {"d":[dates, oldest→newest, max 7],"p":{vid:[pop per date, null = no village that day]}}
           import json, os, datetime, re
-          KEEP = int(os.environ.get('POP_DAYS', '7'))
+          KEEP = int(os.environ.get('POP_DAYS', '8'))   # 8 snapshots = up to 7 days without growth
           def rows(path):
               for line in open(path, encoding='utf-8', errors='replace'):
                   i = line.find('VALUES (')
