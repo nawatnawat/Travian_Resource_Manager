@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>/* v-early: ใส่ธีม/โหมดก่อนวาดหน้า กันธีมคลาสสิกแวบตอนเปิด */(function(){try{var d=document.documentElement,k=localStorage.getItem('travian-skin')||'',t=localStorage.getItem('travian-theme')||'',m=t||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t)d.setAttribute('data-theme',t);d.setAttribute('data-mode',m);if(k)d.setAttribute('data-skin',k);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Travian Resource Manager v2.40.14</title>
+<title>Travian Resource Manager v2.40.15</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2d6a56">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/tr-192.png">
@@ -1281,7 +1281,7 @@ button.sw.on i{background:var(--accent)}button.sw.on i::after{left:17px}button.s
 <body>
 <header>
   <button id="hdrTog" class="hdrtog" type="button" onclick="hdrToggle()" aria-label="Menu"></button>
-  <h1><span class="logo"><img src="icons/logo-128.png" alt="" class="logoimg"></span><span>Travian Resource Manager <span id="appver" class="ver" title="ดู Change Log" onclick="openLog()" style="cursor:pointer">v2.40.14</span><small>จัดการทรัพยากร · Celebration · ฝึกทหาร</small><small class="hdrworld" id="hdrWorld" data-noi18n></small></span></h1>
+  <h1><span class="logo"><img src="icons/logo-128.png" alt="" class="logoimg"></span><span>Travian Resource Manager <span id="appver" class="ver" title="ดู Change Log" onclick="openLog()" style="cursor:pointer">v2.40.15</span><small>จัดการทรัพยากร · Celebration · ฝึกทหาร</small><small class="hdrworld" id="hdrWorld" data-noi18n></small></span></h1>
   <div class="hctl">
   <span class="srvbox"><span title="เซิร์ฟเวอร์ (โลกเกม) ที่กำลังใช้งาน แต่ละเซิร์ฟเวอร์มีเมืองและการตั้งค่าแยกกัน"><img class="hic hsrv" src="icons/hdr/server.png" alt=""></span><select id="srv" onchange="switchServer(+this.value)"></select><span id="shBadge" class="shbadge" role="button" tabindex="0" onclick="shDialog()" hidden><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span>
     <button onclick="addServer()" title="เพิ่มเซิร์ฟเวอร์" aria-label="เพิ่มเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/add.png" alt=""></button><button onclick="renameServer()" title="เปลี่ยนชื่อ" aria-label="เปลี่ยนชื่อ"><img class="hic" src="icons/hdr/rename.png" alt=""></button><button onclick="dupServer()" title="ทำสำเนาเซิร์ฟเวอร์" aria-label="ทำสำเนาเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/copy.png" alt=""></button><button class="shbtn" onclick="shDialog()" title="แชร์โปรไฟล์นี้ให้เพื่อน (Dual)" aria-label="แชร์โปรไฟล์นี้ให้เพื่อน (Dual)"><img class="hic" src="icons/hdr/share.png?v=2" alt=""></button><button onclick="delServer()" title="ลบเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/delete.png" alt=""></button></span>
@@ -1682,7 +1682,7 @@ function calc(t){
 
 /* ============ หลายเซิร์ฟเวอร์ + Save / Load ============ */
 // M = ข้อมูลทั้งไฟล์ {servers:[...], active}; S = เซิร์ฟเวอร์ที่กำลังใช้งาน (ทุกฟังก์ชันเดิมใช้ S เหมือนเดิม)
-const APP_VERSION='2.40.14';
+const APP_VERSION='2.40.15';
 // PWA: ติดตั้งเป็นแอปบนมือถือ/คอม (เฉพาะเมื่อเปิดผ่าน https) · sw.js อยู่ที่รากของเว็บ ใช้ร่วมกับ Scout
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 // ⏳ วันหมดอายุ (ผู้ใช้ 16 พ.ย.): ข้อมูลแชร์ / สถิติ / รายชื่อเซิร์ฟ map ที่ไม่มีใครแตะเกิน 1 ปี Firestore TTL ลบให้เอง (ตั้ง policy เองใน Google Cloud console, field exp)
@@ -5301,7 +5301,7 @@ function atkOrg(l){l=String(l).trim();if(/\|/.test(l))return l.replace(/[^\p{L}\
 const atkIsArr=l=>{l=String(l||'').replace(/\s+/g,'').replace(/ํา/g,'ำ');return !/กองกำลัง|troops/i.test(l)&&(/มาถึง|าถึง|ถึ|arriv/i.test(l)||/(ใน|ไน|เน|in|Tu)\d{1,2}:\d{2}:\d{2}/i.test(l))&&/\d{1,2}:\d{2}:\d{2}/.test(l);};   /* v2.25.18: "บาถึง" "ถึ" ก็นับ */
 // v2.25.18 (ผู้ใช้ 11 ธ.ค. 2026): รูปจากแอป Travian (Detailed troop overview / Incoming attacks and raids)
 // หัว "ชื่อเมือง (x|y)" · การ์ด "Incoming attack from: หมู่บ้าน (x|y)" · "Arrival in: hh:mm:ss at hh:mm:ss" · ไม่มีชื่อผู้ตี → หาจากพิกัดในแผนที่
-const ATK_APPXY=/\(?\s*(-?\d{1,3})\s*(?:[|/Il1!\]\[]\s*|(?=-))(-?\d{1,3})\s*\)?/;
+const ATK_APPXY=/\(\s*(-?\d{1,3})\s*(?:[|/Il1!\]\[]\s*|\s+(?=-?\d)|(?=-))(-?\d{1,3})\s*\)?|\(?\s*(-?\d{1,3})\s*(?:[|/Il1!\]\[]\s*|(?=-))(-?\d{1,3})\s*\)?/;
 function atkParseApp(L){let tgt='',txy=null,cur=null;const rows=[];
   for(const l0 of L){const l=l0.replace(/[−—–]/g,'-').trim();if(!l)continue;
     if(!cur&&!rows.length&&!/attack|raid|arriv/i.test(l)){const m=l.match(/^(?:[^\p{L}\p{N}\[]*)(.+?)\s*\(\s*(-?\d{1,3})\s*(?:[|/Il1!\]\[]\s*|(?=-))(-?\d{1,3})\s*\)/u);if(m&&!/Max|\/h/i.test(l)){tgt=m[1].trim();txy={x:+m[2],y:+m[3]};}continue;}
@@ -5309,8 +5309,9 @@ function atkParseApp(L){let tgt='',txy=null,cur=null;const rows=[];
     if(fm){cur={kind:fm[1].toLowerCase(),txt:fm[2]||''};continue;}
     const am=l.match(/arriv[a-z]*\s*(?:[a-z]\s+)?in\s*:?\s*(\d{1,2}):(\d{2}):(\d{2})\D+(\d{1,2}):(\d{2}):(\d{2})/i);
     if(am){const c=cur||{txt:''};const m=c.txt.match(ATK_APPXY);let o=c.txt.replace(/\(?\s*-?\d{1,3}\s*(?:[|/Il1!\]\[]\s*|(?=-))-?\d{1,3}\s*\)?.*$/,'').replace(/[^\p{L}\p{N}\[\]*._\-| ']/gu,' ').replace(/\s+/g,' ').trim().replace(/^(?:\S{1}\s+)+/,'');
-      rows.push(Object.assign({cd:atkSec(am[1],am[2],am[3]),arr:atkSec(am[4],am[5],am[6]),target:tgt||'?',player:'?',origin:o||'?'},m?{ox:+m[1],oy:+m[2]}:{}));cur=null;continue;}
+      rows.push(Object.assign({cd:atkSec(am[1],am[2],am[3]),arr:atkSec(am[4],am[5],am[6]),target:tgt||'?',player:'?',origin:o||'?'},m?{ox:+(m[1]??m[3]),oy:+(m[2]??m[4])}:{}));cur=null;continue;}
     if(cur&&cur.txt.length<80)cur.txt+=' '+l;}
+  rows.forEach(r=>{if(r.ox==null&&r.origin!=='?'){const o=rows.find(q=>q.ox!=null&&q.origin===r.origin);if(o){r.ox=o.ox;r.oy=o.oy;}}});   /* v2.40.15 พิกัดหายบางการ์ด → ใช้ของหมู่บ้านชื่อเดียวกัน */
   const caps=rows.map(r=>(r.arr-r.cd+86400)%86400).sort((a,b)=>a-b),cap=caps.length?caps[Math.floor(caps.length/2)]:null;
   return {N:rows.length,rows,back:0,cap,tgt:tgt&&txy?{[tgt]:txy}:{},app:1};}
 const ATK_VB=['โจมตี','บุกปล้น','ปล้น','สอดแนม','attacks','raids','scouts'];
@@ -5453,27 +5454,36 @@ function atkTroopLabs(data){const out=[];(data.lines||[]).forEach(l=>{let acc=''
 function atkRaw(src,x,y,w,h){const N=ATK_ICN,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,N,N);const sc=Math.min(N/w,N/h),dw=w*sc,dh=h*sc;g.imageSmoothingQuality='high';g.drawImage(src,x,y,w,h,(N-dw)/2,(N-dh)/2,dw,dh);const d=g.getImageData(0,0,N,N).data,v=new Uint8Array(N*N*3);for(let i=0,j=0;i<d.length;i+=4){v[j++]=d[i];v[j++]=d[i+1];v[j++]=d[i+2];}return v;}
 function atkNorm1(v){const m=v.reduce((p,q)=>p+q,0)/v.length;let ss=0;const o=new Float32Array(v.length);for(let i=0;i<v.length;i++){o[i]=v[i]-m;ss+=o[i]*o[i];}ss=Math.sqrt(ss)||1;for(let i=0;i<o.length;i++)o[i]/=ss;return o;}
 function atkNcc(a,b){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s;}
-/* คืน [ต่อบล็อก] = ไอคอน 10 ตัว (Uint8Array) หรือ null */
-function atkIconBlocks(col,data){const labs=atkTroopLabs(data);if(!col||!labs.length)return [];const g=col.getContext('2d');
-  return labs.map(L=>{const th=Math.max(6,L.y1-L.y0),x0=Math.round(L.x1+th*0.6),W=col.width-x0;let y0=Math.max(0,Math.round(L.y0-2.6*th)),y1=Math.round(L.y0-0.3*th);
-    /* หาแถวไอคอนจากเส้นตาราง: ไล่ขึ้นจาก "กองกำลังทหาร" เจอเส้นแนวนอน 2 เส้น = ขอบล่าง/บนของแถวไอคอน (กันหัวการ์ดที่มีข้อความปน) */
-    {const Y0=Math.max(0,Math.round(L.y0-4*th)),HH=Math.round(L.y0)-Y0;if(W>0&&HH>0){const dd=g.getImageData(x0,Y0,W,HH).data;const fr=[];for(let y=0;y<HH;y++){let n=0;for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(dd[i]+dd[i+1]+dd[i+2]<690)n++;}fr.push(n/(W/2));}
-      const ln=[];for(let y=HH-1;y>=0;y--){if(fr[y]>0.6){if(!ln.length||ln[ln.length-1].e-y>2)ln.push({s:y,e:y});else ln[ln.length-1].e=y;}}
-      if(ln.length>=2&&ln[0].e-ln[1].s>th*0.8){y1=Y0+ln[0].e-1;y0=Y0+ln[1].s+1;}}}
-    const H=y1-y0;if(W<th*8||H<th)return null;
-    const d=g.getImageData(x0,y0,W,H).data,q=(x,y)=>(y*W+x)*4;const cnt={};for(let i=0;i<d.length;i+=16){const k=(d[i]>>4)+'_'+(d[i+1]>>4)+'_'+(d[i+2]>>4);cnt[k]=(cnt[k]||0)+1;}const bk=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0].split('_').map(v=>(+v<<4)+8);
-    const ink=(x,y)=>{const i=q(x,y);return Math.abs(d[i]-bk[0])+Math.abs(d[i+1]-bk[1])+Math.abs(d[i+2]-bk[2])>90;};
-    const rowOk=[];for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)if(ink(x,y))n++;rowOk.push(n<W*0.5);}   /* ตัดเส้นตารางแนวนอน */
-    const colN=[];for(let x=0;x<W;x++){let n=0;for(let y=0;y<H;y++)if(rowOk[y]&&ink(x,y))n++;colN.push(n);}
-    const Hok=rowOk.filter(Boolean).length,seg=[];let st=-1,gap=0;for(let x=0;x<=W;x++){const on=x<W&&colN[x]>=2&&colN[x]<Hok*0.8;if(on){if(st<0)st=x;gap=0;}else if(st>=0){gap++;if(gap>Math.max(1,th*0.15)||x===W){seg.push([st,x-gap]);st=-1;gap=0;}}}
-    const B=seg.filter(([a,b])=>{const w=b-a+1;return w>=th*0.6&&w<=th*3;}).slice(0,10);if(B.length<10)return null;window._atkIcoB=B.map(([a,b])=>[a+x0,b+x0]);
-    return B.map(([a,b])=>{let ya=H,yb=-1;for(let y=0;y<H;y++){if(!rowOk[y])continue;for(let x=a;x<=b;x++)if(ink(x,y)){ya=Math.min(ya,y);yb=Math.max(yb,y);break;}}return yb<0?null:atkRaw(col,x0+a,y0+ya,b-a+1,yb-ya+1);});});}
+/* คืน [ต่อบล็อก] = ไอคอน 10 ตัว (Uint8Array) หรือ null
+   คอม: แถวไอคอนอยู่เหนือ "กองกำลังทหาร" · แอปมือถือ (v2.40.15): แถวไอคอนอยู่ใต้ "Arrival in" */
+function atkArrLabs(data){const out=[];(data.lines||[]).forEach(l=>{const W=(l.words||[]).filter(q=>q.bbox);const t=W.map(q=>q.text).join(' ');if(!/arriv/i.test(t)||!W.length)return;out.push({x0:Math.min(...W.map(q=>q.bbox.x0)),x1:Math.max(...W.map(q=>q.bbox.x1)),y0:Math.min(...W.map(q=>q.bbox.y0)),y1:Math.max(...W.map(q=>q.bbox.y1))});});return out.sort((a,b)=>a.y0-b.y0);}
+function atkBandBlobs(g,x0,W,y0,y1,th){const H=y1-y0;if(W<th*8||H<th)return null;
+  const d=g.getImageData(x0,y0,W,H).data,q=(x,y)=>(y*W+x)*4;const cnt={};for(let i=0;i<d.length;i+=16){const k=(d[i]>>4)+'_'+(d[i+1]>>4)+'_'+(d[i+2]>>4);cnt[k]=(cnt[k]||0)+1;}const bk=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0].split('_').map(v=>(+v<<4)+8);
+  const ink=(x,y)=>{const i=q(x,y);return Math.abs(d[i]-bk[0])+Math.abs(d[i+1]-bk[1])+Math.abs(d[i+2]-bk[2])>90;};
+  const rowOk=[];for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)if(ink(x,y))n++;rowOk.push(n<W*0.5);}   /* ตัดเส้นตารางแนวนอน */
+  const colN=[];for(let x=0;x<W;x++){let n=0;for(let y=0;y<H;y++)if(rowOk[y]&&ink(x,y))n++;colN.push(n);}
+  const Hok=rowOk.filter(Boolean).length,seg=[];let st=-1,gap=0;for(let x=0;x<=W;x++){const on=x<W&&colN[x]>=2&&colN[x]<Hok*0.8;if(on){if(st<0)st=x;gap=0;}else if(st>=0){gap++;if(gap>Math.max(1,th*0.15)||x===W){seg.push([st,x-gap]);st=-1;gap=0;}}}
+  const B=seg.filter(([a,b])=>{const w=b-a+1;return w>=th*0.6&&w<=th*3.2;}).slice(0,10);if(B.length<10)return null;window._atkIcoB=B.map(([a,b])=>[a+x0,b+x0]);
+  return B.map(([a,b])=>{let ya=H,yb=-1;for(let y=0;y<H;y++){if(!rowOk[y])continue;for(let x=a;x<=b;x++)if(ink(x,y)){ya=Math.min(ya,y);yb=Math.max(yb,y);break;}}return yb<0?null:atkRaw(g.canvas,x0+a,y0+ya,b-a+1,yb-ya+1);});}
+/* เส้นแนวนอน (แถวที่สีต่างพื้นหลังเกินครึ่ง) ในช่วง Y0..Y1 → [{s,e}] เรียงจากบนลงล่าง */
+function atkHLines(g,x0,W,Y0,Y1){const HH=Y1-Y0;if(W<=0||HH<=0)return [];const d=g.getImageData(x0,Y0,W,HH).data;const cnt={};for(let i=0;i<d.length;i+=16){if(d[i]+d[i+1]+d[i+2]<570)continue;const k=(d[i]>>4)+'_'+(d[i+1]>>4)+'_'+(d[i+2]>>4);cnt[k]=(cnt[k]||0)+1;}if(!Object.keys(cnt).length)return [];   /* พื้นหลัง = สีสว่างที่เจอบ่อยสุด */const bk=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0].split('_').map(v=>(+v<<4)+8);
+  const ln=[];for(let y=0;y<HH;y++){let n=0;for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(Math.abs(d[i]-bk[0])+Math.abs(d[i+1]-bk[1])+Math.abs(d[i+2]-bk[2])>60)n++;}if(n/(W/2)>0.6){const Y=y+Y0;if(!ln.length||Y-ln[ln.length-1].e>2)ln.push({s:Y,e:Y});else ln[ln.length-1].e=Y;}}return ln;}
+function atkIconBlocks(col,data){if(!col)return [];const g=col.getContext('2d');const labs=atkTroopLabs(data);
+  if(labs.length)return labs.map(L=>{const th=Math.max(6,L.y1-L.y0),x0=Math.round(L.x1+th*0.6),W=col.width-x0;let y0=Math.max(0,Math.round(L.y0-2.6*th)),y1=Math.round(L.y0-0.3*th);
+    const ln=atkHLines(g,x0,W,Math.max(0,Math.round(L.y0-4*th)),Math.round(L.y0)).reverse();   /* ไล่ขึ้นจาก "กองกำลังทหาร" */
+    if(ln.length>=2&&ln[0].s-ln[1].e>th*0.8){y1=ln[0].s-1;y0=ln[1].e+1;}
+    return atkBandBlobs(g,x0,W,y0,y1,th);});
+  const arr=atkArrLabs(data);   /* แอปมือถือ */
+  return arr.map(L=>{const th=Math.max(6,L.y1-L.y0),x0=Math.max(0,Math.round(L.x0-th*1.5)),W=col.width-x0;const ln=atkHLines(g,x0,W,Math.round(L.y1),Math.min(col.height,Math.round(L.y1+th*6)));
+    const i=ln.findIndex((l,k)=>k+1<ln.length&&ln[k+1].s-l.e>th*1.2);if(i<0)return null;return atkBandBlobs(g,x0,W,ln[i].e+1,ln[i+1].s-1,th);});}
 const atkB64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s);},atkUnB64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 function atkIcoRef(){try{return JSON.parse(localStorage.getItem(ATK_ICK)||'{}')||{};}catch(e){return {};}}
-function atkIcoLearn(tr,blk){if(!tr||!blk||blk.some(x=>!x))return;const R=atkIcoRef(),L=R[tr]||(R[tr]=[]);L.unshift(blk.map(atkB64).join(','));R[tr]=L.slice(0,3);try{localStorage.setItem(ATK_ICK,JSON.stringify(R));}catch(e){}}
+function atkIcoSim(V,smp){const U=smp.split(',');let s=0,n=0;V.forEach((v,i)=>{if(v&&U[i]){s+=atkNcc(v,atkNorm1(atkUnB64(U[i])));n++;}});return n?s/n:-1;}
+function atkIcoLearn(tr,blk){if(!tr||!blk||blk.some(x=>!x))return;const R=atkIcoRef(),L=R[tr]||(R[tr]=[]),V=blk.map(atkNorm1);if(L.some(smp=>atkIcoSim(V,smp)>=0.985))return;   /* เหมือนตัวอย่างเดิมแล้ว ไม่ต้องเก็บซ้ำ */
+  L.unshift(blk.map(atkB64).join(','));R[tr]=L.slice(0,6);try{localStorage.setItem(ATK_ICK,JSON.stringify(R));}catch(e){}}   /* 6 ตัวอย่าง/เผ่า: คอม + แอปมือถือ ไอคอนคนละชุด */
 function atkIcoGuess(blk){if(!blk)return null;const R=atkIcoRef(),V=blk.map(x=>x?atkNorm1(x):null),sc=[];
-  for(const tr in R){let best=-1;R[tr].forEach(smp=>{const U=smp.split(',');let s=0,n=0;V.forEach((v,i)=>{if(v&&U[i]){s+=atkNcc(v,atkNorm1(atkUnB64(U[i])));n++;}});if(n)best=Math.max(best,s/n);});if(best>-1)sc.push([tr,best]);}
-  sc.sort((a,b)=>b[1]-a[1]);window._atkIcoDbg=sc;if(!sc.length)return null;return sc[0][1]>=0.8&&(sc.length<2||sc[0][1]-sc[1][1]>=0.05)?sc[0][0]:null;}
+  for(const tr in R){let best=-1;R[tr].forEach(smp=>{best=Math.max(best,atkIcoSim(V,smp));});if(best>-1)sc.push([tr,best]);}
+  sc.sort((a,b)=>b[1]-a[1]);window._atkIcoDbg=sc;if(!sc.length)return null;return sc[0][1]>=0.75&&(sc.length<2||sc[0][1]-sc[1][1]>=0.08)?sc[0][0]:null;}   /* ทดสอบ 26 บล็อก 13 รูป: เผ่าเดียวกัน 0.80–0.99 · ต่างเผ่า ≤0.76 */
 function atkIcoUse(a,p,blocks){if(!blocks.length)return;const keys=p.rows.map(r=>r.player+'|'+r.origin);a.orgIc=a.orgIc||{};
   const bl=blocks.length===keys.length?blocks:(blocks.length===1?keys.map(()=>blocks[0]):null);if(!bl)return;
   keys.forEach((k,j)=>{const r=p.rows[j],blk=bl[j];if(!blk)return;let v=null;if(r.ox!=null){const c=ctrVill(r.ox,r.oy);if(c&&c.player===r.player)v=c;}if(!v)v=atkVill(r.player,r.origin);const tm=v&&MAP_TRIBE[v.tribe];
