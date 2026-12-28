@@ -2,6 +2,7 @@
 
 Two single-file web apps for a Thai Travian player (server ts21.x2.asia.travian.com, Gauls, no governors on this server).
 - `index.html` = Travian Resource Manager (main app)
+  - Since v2.47.0 rarely used parts live in `data/` and load on demand: `data/help.js` (CHANGELOG, CHANGELOG_EN, helpData(), HELP_META) · `data/i18n.js` (I18N English texts) · `data/oadata.js` (oasis reader data).
 - `scout/index.html` = Travian Scout
 - Live: GitHub Pages from branch `main` (push directly, no PRs).
 
@@ -24,7 +25,7 @@ Two single-file web apps for a Thai Travian player (server ts21.x2.asia.travian.
 - `cursor:pointer">vX<`
 - `const APP_VERSION='X'`
 
-## Change Log
+## Change Log (in `data/help.js`)
 - Entry: `[ver, main TH text, '.1–.N', TH summary, EN summary]`.
 - New x.y.0: insert at index 0 as `["x.y.0", th, "", "", ""]` and add `CHANGELOG_EN['x.y.0']`.
 - Patch (e.g. .4 → .5): **rewrite the whole summary of x.y.0–.N again every time**, never just append a line. Put the new 3–5 bullets in `e[1]` and `CHANGELOG_EN['x.y.0']`, set `e[2]=".1–.N"`, and leave `e[3]`/`e[4]` empty: `arr[0]=[newver, newTH, ".1–.N", "", ""]`.
@@ -36,7 +37,7 @@ Two single-file web apps for a Thai Travian player (server ts21.x2.asia.travian.
   • 🔎 โดนตี: เดาเผ่าคนตีจากไอคอนทหาร
   ```
 
-## In-app manual (TH + EN), update with every feature
+## In-app manual (TH + EN), update with every feature (in `data/help.js`)
 - Content: `helpData()` entries `['h-key',L(title),L(\`<ul>…</ul>\`,\`<ul>…</ul>\`)],`.
   - Add a `<li><b>Title</b>: text · text</li>` before the last `</ul>` of the TH part and of the EN part. Each bold-led `<li>` becomes one folded "details" item; ` · ` splits it into sub-bullets.
 - Short page parts: `HELP_META[key]` = `{c: category, s: [th,en] subtitle, w: [th,en] what-for, st: [[th,en]…] 3 steps, tp: [[th,en]…] tips}`.
@@ -44,7 +45,7 @@ Two single-file web apps for a Thai Travian player (server ts21.x2.asia.travian.
 - Layout: phone = category buttons → topic page with floating "‹ กลับคู่มือ"; PC (≥900px) = topic list left, content right.
 
 ## Checks before push
-- Syntax: `node -e "const s=require('fs').readFileSync('index.html','utf8');[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((x,i)=>{try{new Function(x[1])}catch(e){console.log(i,e.message)}})"`
+- Syntax (also run `new Function` on each `data/*.js`): `node -e "const s=require('fs').readFileSync('index.html','utf8');[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((x,i)=>{try{new Function(x[1])}catch(e){console.log(i,e.message)}})"`
 - Playwright: set `localStorage 'trm-welcome'='done'`; phone viewport 390×844 and PC.
 
 ## Code pitfalls
