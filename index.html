@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>/* v-early: ใส่ธีม/โหมดก่อนวาดหน้า กันธีมคลาสสิกแวบตอนเปิด */(function(){try{var d=document.documentElement,k=localStorage.getItem('travian-skin')||'',t=localStorage.getItem('travian-theme')||'',m=t||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t)d.setAttribute('data-theme',t);d.setAttribute('data-mode',m);if(k)d.setAttribute('data-skin',k);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Travian Resource Manager v2.47.3</title>
+<title>Travian Resource Manager v2.47.4</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2d6a56">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/tr-192.png">
@@ -1357,7 +1357,7 @@ button.sw.on i{background:var(--accent)}button.sw.on i::after{left:17px}button.s
 <body>
 <header>
   <button id="hdrTog" class="hdrtog" type="button" onclick="hdrToggle()" aria-label="Menu"></button>
-  <h1><span class="logo"><img src="icons/logo-128.png" alt="" class="logoimg"></span><span>Travian Resource Manager <span id="appver" class="ver" title="ดู Change Log" onclick="openLog()" style="cursor:pointer">v2.47.3</span><small>จัดการทรัพยากร · Celebration · ฝึกทหาร</small><small class="hdrworld" id="hdrWorld" data-noi18n></small></span></h1>
+  <h1><span class="logo"><img src="icons/logo-128.png" alt="" class="logoimg"></span><span>Travian Resource Manager <span id="appver" class="ver" title="ดู Change Log" onclick="openLog()" style="cursor:pointer">v2.47.4</span><small>จัดการทรัพยากร · Celebration · ฝึกทหาร</small><small class="hdrworld" id="hdrWorld" data-noi18n></small></span></h1>
   <div class="hctl">
   <span class="srvbox"><span title="เซิร์ฟเวอร์ (โลกเกม) ที่กำลังใช้งาน แต่ละเซิร์ฟเวอร์มีเมืองและการตั้งค่าแยกกัน"><img class="hic hsrv" src="icons/hdr/server.png" alt=""></span><select id="srv" onchange="switchServer(+this.value)"></select><span id="shBadge" class="shbadge" role="button" tabindex="0" onclick="shDialog()" hidden><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span>
     <button onclick="addServer()" title="เพิ่มเซิร์ฟเวอร์" aria-label="เพิ่มเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/add.png" alt=""></button><button onclick="renameServer()" title="เปลี่ยนชื่อ" aria-label="เปลี่ยนชื่อ"><img class="hic" src="icons/hdr/rename.png" alt=""></button><button onclick="dupServer()" title="ทำสำเนาเซิร์ฟเวอร์" aria-label="ทำสำเนาเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/copy.png" alt=""></button><button class="shbtn" onclick="shDialog()" title="แชร์โปรไฟล์นี้ให้เพื่อน (Dual)" aria-label="แชร์โปรไฟล์นี้ให้เพื่อน (Dual)"><img class="hic" src="icons/hdr/share.png?v=2" alt=""></button><button onclick="delServer()" title="ลบเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/delete.png" alt=""></button></span>
@@ -1760,7 +1760,7 @@ function calc(t){
 
 /* ============ หลายเซิร์ฟเวอร์ + Save / Load ============ */
 // M = ข้อมูลทั้งไฟล์ {servers:[...], active}; S = เซิร์ฟเวอร์ที่กำลังใช้งาน (ทุกฟังก์ชันเดิมใช้ S เหมือนเดิม)
-const APP_VERSION='2.47.3';
+const APP_VERSION='2.47.4';
 // PWA: ติดตั้งเป็นแอปบนมือถือ/คอม (เฉพาะเมื่อเปิดผ่าน https) · sw.js อยู่ที่รากของเว็บ ใช้ร่วมกับ Scout
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 // ⏳ วันหมดอายุ (ผู้ใช้ 16 พ.ย.): ข้อมูลแชร์ / สถิติ / รายชื่อเซิร์ฟ map ที่ไม่มีใครแตะเกิน 1 ปี Firestore TTL ลบให้เอง (ตั้ง policy เองใน Google Cloud console, field exp)
@@ -4707,7 +4707,7 @@ function oaHTML(){const L=LN,mob=MQ.matches,b=mapBase(S.mapUrl);
   const pager=`<div class="inapg"><button ${pg<=0?'disabled':''} onclick="oaSet('pg',${pg-1})">‹</button> ${L('หน้า','Page')} <b>${pg+1}</b> / ${pages}
     <button ${pg>=pages-1?'disabled':''} onclick="oaSet('pg',${pg+1})">›</button>${mob?'':` <button class="pri" ${P.length?'':'disabled'} onclick="oaOpenPage()">🔗 ${L(`เปิดทั้ง ${P.length} รายการในหน้านี้`,`Open all ${P.length} on this page`)}</button>`}
     <button ${P.some(r=>!inF(r.o))?'':'disabled'} onclick="oaTickPage()">☑️ ${L('ติ๊กฟาร์มลิสต์ทั้งหน้านี้','Tick farm list for this page')}</button></div>`;
-  const oaPct=t=>/crop$/.test(t)&&t!=='crop'?'<small class="oapc2">25+25</small>':/50$/.test(t)?'50%':'25%';
+  const oaPct=t=>/50$/.test(t)?'50%':'25%';   /* โอ 2 แร่: รูปไม้+ข้าว 25% พอ (ผู้ใช้) */
   const listM=()=>`<div class="oatb"><div class="oatr oath"><span>${L('ฟาร์ม','Farm')}</span><span></span><span class="oatt">${L('ชนิด','Type')}</span><span>${L('สถานะ','Status')}</span><span>${L('พิกัด ↗','Coords ↗')}</span><span>${L('ช่อง','f.')}</span><span></span></div>${P.map(r=>{const u=oaGameUrl(r.o.x,r.o.y),old=r.o.ia&&Date.now()-r.o.ia>3*86400000,ag=r.o.ia?oaAgo(r.o.ia):'';return `<div class="oatr"><label class="oacb"><input type="checkbox" ${inF(r.o)?'checked':''} onchange="oaToggle(${r.o.x},${r.o.y})" aria-label="${L('ฟาร์มลิสต์','Farm list')}"></label><span class="oad">${dot(r.o)}</span><span class="oatt">${oaTypeIco(r.o.t)} ${oaPct(r.o.t)}</span>${oaChip(r.o)}<a class="inago" href="${u}" target="_blank" rel="noopener">(${r.o.x}|${r.o.y})</a><span class="oadist">${r.d.toFixed(1)}</span><span class="oaag${old?' old':''}" onclick="toast('${L('รูปของโอนี้','This oasis screenshot')}: ${ag}')">${r.o.ia?(old?'⏳':'📷'):''}</span></div>`;}).join('')}</div>`;
   const list=P.length?(mob?listM():`<div class="oalist">${P.map(r=>{const u=oaGameUrl(r.o.x,r.o.y);return `<div class="oarow"><span class="oad">${dot(r.o)}</span><span class="oat">${oaTypeIco(r.o.t)} ${oaTypeLbl(r.o.t)} ${oaChip(r.o)}</span>
     <a class="inago" href="${u}" target="_blank" rel="noopener">(${r.o.x}|${r.o.y}) ↗</a><span class="oadist">${r.d.toFixed(1)} ${L('ช่อง','f.')}</span><label class="inafl"><input type="checkbox" ${inF(r.o)?'checked':''} onchange="oaToggle(${r.o.x},${r.o.y})"> ${L('ฟาร์มลิสต์','Farm list')}</label><span class="oaage${r.o.ia&&Date.now()-r.o.ia>3*86400000?' old':''}">${r.o.ia?(Date.now()-r.o.ia>3*86400000?'⏳ ':'📷 ')+oaAgo(r.o.ia):''}</span></div>`;}).join('')}</div>`):hint?'':`<p class="note">${L('ไม่มีโอในกลุ่มนี้','No oasis in this group')}</p>`;
