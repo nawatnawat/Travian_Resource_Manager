@@ -7,6 +7,10 @@ self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;let u;try{u=new URL(r.url);}catch(_){return;}
   const put=x=>{const c=x.clone();caches.open(C).then(k=>k.put(r,c)).catch(()=>{});return x;};
+  /* v2.47.5: รูปไอคอน (icons/) และไฟล์ที่ระบุเวอร์ชัน (data/*.js?v=) ใช้สำเนาในเครื่องทันที แล้วค่อยอัปเดตเบื้องหลัง · เดิมถามเน็ตทุกรูปทุกครั้ง ทำให้ไอคอนขึ้นช้าบนมือถือ */
+  const inScope=u.origin===location.origin&&u.pathname.startsWith(new URL(self.registration.scope).pathname);
+  if(inScope&&(/\/icons\//.test(u.pathname)||(/\/data\/[^/]+\.js$/.test(u.pathname)&&u.searchParams.has('v')))){
+    e.respondWith(caches.match(r).then(m=>{const net=fetch(r,{cache:'no-cache'}).then(x=>x.ok?put(x):x);if(m){e.waitUntil(net.catch(()=>{}));return m;}return net.catch(()=>caches.match(r,{ignoreSearch:true}).then(z=>z||Response.error()));}));return;}
   if(u.origin===location.origin&&u.pathname.startsWith(new URL(self.registration.scope).pathname)){
     e.respondWith(fetch(r,{cache:'no-cache'}).then(x=>x.ok?put(x):x).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||Response.error())));return;}
   if(u.hostname==='www.gstatic.com'&&u.pathname.indexOf('/firebasejs/')===0){
