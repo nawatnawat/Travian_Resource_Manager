@@ -6,7 +6,7 @@ service cloud.firestore {
     // ผู้ดูแล (ผู้ใช้ 29 ธ.ค. 2026): อ่านข้อมูลของทุกคนได้ผ่านหน้า admin/ · อ่านอย่างเดียว ไม่มีสิทธิ์เขียน/ลบเพิ่ม
     function isAdmin() {
       return request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ['nawat.chieo@gmail.com'];
+        && request.auth.uid in ['f6eBcgTXnFdPpJmfc9crZDwZ8DH3'];
     }
 
     // ข้อมูลของผู้ใช้แต่ละคน (เดิม): อ่าน/เขียนได้เฉพาะเจ้าของ
