@@ -21,7 +21,8 @@ input[type=search]{width:100%;padding:7px 10px;border-radius:8px;border:1px soli
 <script>
 /* TRM Admin v1.0 (29 ธ.ค. 2026): ผู้ดูแลดูข้อมูลของผู้ใช้แต่ละคน · อ่าน + ดาวน์โหลดเท่านั้น ไม่มีการเขียน · สิทธิ์อ่านกำหนดในกฎ Firestore (isAdmin) */
 const FB_CONFIG={apiKey:"AIzaSyCHSWFwOZYoCGRV0i-Ai_LHBxD36AYkSRM",authDomain:"travian-manager-c3b13.firebaseapp.com",projectId:"travian-manager-c3b13",storageBucket:"travian-manager-c3b13.firebasestorage.app",messagingSenderId:"271817675852",appId:"1:271817675852:web:7e74d03b957f40a14890e9"};
-const ADMINS=['nawat.chieo@gmail.com'];
+const ADMH=['2024e8ed70a94656db92618de7d15b8fe19fa5f4f6a905e5c20f938bb6cb8364'];   /* SHA-256 ของอีเมลผู้ดูแล (ไม่เก็บอีเมลในโค้ด) */
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtT=t=>{const d=t&&t.toDate?t.toDate():(t?new Date(t):null);return d&&!isNaN(d)?d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'—';};
 const ago=t=>{const d=t&&t.toDate?t.toDate():null;if(!d)return '';const m=(Date.now()-d)/60000;return m<60?Math.round(m)+' นาที':m<1440?Math.round(m/60)+' ชม.':Math.round(m/1440)+' วัน';};
@@ -32,7 +33,8 @@ function alertBox(m){$('app').innerHTML=`<div class="box err">${esc(m)}</div>`;}
 function init(){try{firebase.initializeApp(FB_CONFIG);FB.auth=firebase.auth();FB.db=firebase.firestore();}catch(e){alertBox('โหลด Firebase ไม่ได้: '+e.message);return;}
   FB.auth.onAuthStateChanged(async u=>{FB.user=u;$('btnIn').hidden=!!u;$('btnOut').hidden=!u;$('who').textContent=u?u.email:'';
     if(!u){$('app').innerHTML='<div class="box">เข้าสู่ระบบด้วย Gmail ของผู้ดูแล</div>';return;}
-    if(!ADMINS.includes(String(u.email||'').toLowerCase())){$('app').innerHTML='<div class="box err">บัญชีนี้ไม่ใช่ผู้ดูแล</div>';return;}
+    if(!ADMH.includes(await sha(String(u.email||'').toLowerCase()))){$('app').innerHTML=`<div class="box err">บัญชีนี้ไม่ใช่ผู้ดูแล</div><div class="box note">uid ของบัญชีนี้: <code>${esc(u.uid)}</code></div>`;return;}
+    $('who').innerHTML=esc(u.email)+' · <span title="เลขบัญชี (uid)">uid '+esc(u.uid)+'</span>';
     await loadUsers();});}
 async function loadUsers(){$('app').innerHTML='<div class="box note">⏳ กำลังโหลดรายชื่อผู้ใช้…</div>';
   try{const [a,b]=await Promise.all([FB.db.collection('users').get(),FB.db.collection('scoutusers').get()]);

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>/* v-early: ใส่ธีม/โหมดก่อนวาดหน้า กันธีมคลาสสิกแวบตอนเปิด */(function(){try{var d=document.documentElement,k=localStorage.getItem('travian-skin')||'',t=localStorage.getItem('travian-theme')||'',m=t||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t)d.setAttribute('data-theme',t);d.setAttribute('data-mode',m);if(k)d.setAttribute('data-skin',k);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Travian Resource Manager v2.47.7</title>
+<title>Travian Resource Manager v2.47.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2d6a56">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/tr-192.png">
@@ -1357,7 +1357,7 @@ button.sw.on i{background:var(--accent)}button.sw.on i::after{left:17px}button.s
 <body>
 <header>
   <button id="hdrTog" class="hdrtog" type="button" onclick="hdrToggle()" aria-label="Menu"></button>
-  <h1><span class="logo"><img src="icons/logo-128.png" alt="" class="logoimg"></span><span>Travian Resource Manager <span id="appver" class="ver" title="ดู Change Log" onclick="openLog()" style="cursor:pointer">v2.47.7</span><small>จัดการทรัพยากร · Celebration · ฝึกทหาร</small><small class="hdrworld" id="hdrWorld" data-noi18n></small></span></h1>
+  <h1><span class="logo"><img src="icons/logo-128.png" alt="" class="logoimg"></span><span>Travian Resource Manager <span id="appver" class="ver" title="ดู Change Log" onclick="openLog()" style="cursor:pointer">v2.47.8</span><small>จัดการทรัพยากร · Celebration · ฝึกทหาร</small><small class="hdrworld" id="hdrWorld" data-noi18n></small></span></h1>
   <div class="hctl">
   <span class="srvbox"><span title="เซิร์ฟเวอร์ (โลกเกม) ที่กำลังใช้งาน แต่ละเซิร์ฟเวอร์มีเมืองและการตั้งค่าแยกกัน"><img class="hic hsrv" src="icons/hdr/server.png" alt=""></span><select id="srv" onchange="switchServer(+this.value)"></select><span id="shBadge" class="shbadge" role="button" tabindex="0" onclick="shDialog()" hidden><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span>
     <button onclick="addServer()" title="เพิ่มเซิร์ฟเวอร์" aria-label="เพิ่มเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/add.png" alt=""></button><button onclick="renameServer()" title="เปลี่ยนชื่อ" aria-label="เปลี่ยนชื่อ"><img class="hic" src="icons/hdr/rename.png" alt=""></button><button onclick="dupServer()" title="ทำสำเนาเซิร์ฟเวอร์" aria-label="ทำสำเนาเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/copy.png" alt=""></button><button class="shbtn" onclick="shDialog()" title="แชร์โปรไฟล์นี้ให้เพื่อน (Dual)" aria-label="แชร์โปรไฟล์นี้ให้เพื่อน (Dual)"><img class="hic" src="icons/hdr/share.png?v=2" alt=""></button><button onclick="delServer()" title="ลบเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/delete.png" alt=""></button></span>
@@ -1760,7 +1760,7 @@ function calc(t){
 
 /* ============ หลายเซิร์ฟเวอร์ + Save / Load ============ */
 // M = ข้อมูลทั้งไฟล์ {servers:[...], active}; S = เซิร์ฟเวอร์ที่กำลังใช้งาน (ทุกฟังก์ชันเดิมใช้ S เหมือนเดิม)
-const APP_VERSION='2.47.7';
+const APP_VERSION='2.47.8';
 // PWA: ติดตั้งเป็นแอปบนมือถือ/คอม (เฉพาะเมื่อเปิดผ่าน https) · sw.js อยู่ที่รากของเว็บ ใช้ร่วมกับ Scout
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 // ⏳ วันหมดอายุ (ผู้ใช้ 16 พ.ย.): ข้อมูลแชร์ / สถิติ / รายชื่อเซิร์ฟ map ที่ไม่มีใครแตะเกิน 1 ปี Firestore TTL ลบให้เอง (ตั้ง policy เองใน Google Cloud console, field exp)
@@ -6139,8 +6139,9 @@ const FB_G='<svg viewBox="0 0 48 48" width="16" height="16"><path fill="#FFC107"
 const FB_OUT='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>';
 const FB_CLD='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 17.6A4.5 4.5 0 0 0 17 9.5a6 6 0 0 0-11.3-1.6A4 4 0 0 0 6 16"/><path d="M9 14l2 2 4-4"/></svg>';
 function fbAvatar(u){const ini=((u.displayName||u.email||'?').trim().charAt(0)||'?').toUpperCase();return u.photoURL?`<img src="${esc(u.photoURL)}" referrerpolicy="no-referrer" alt="">`:`<span class="av">${esc(ini)}</span>`;}
-/* v2.47.7 (ผู้ใช้): ปุ่มไปหน้าผู้ดูแล แสดงเฉพาะบัญชีผู้ดูแล (สิทธิ์จริงอยู่ที่กฎ Firestore) */
-const FB_ADMINS=['nawat.chieo@gmail.com'];
+/* v2.47.8 (ผู้ใช้): ปุ่มไปหน้าผู้ดูแล แสดงเฉพาะบัญชีผู้ดูแล · เก็บเป็นรหัส SHA-256 ของอีเมล ไม่มีอีเมลในโค้ด (สิทธิ์จริงอยู่ที่กฎ Firestore) */
+const FB_ADMH=['2024e8ed70a94656db92618de7d15b8fe19fa5f4f6a905e5c20f938bb6cb8364'];
+async function fbAdmChk(u){FB.adm=false;try{if(!u||u.emailVerified===false||!crypto.subtle)return;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(u.email||'').toLowerCase()));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');if(FB.user===u&&FB_ADMH.includes(h)){FB.adm=true;fbRenderUI();}}catch(e){}}
 function fbRenderUI(){
   const dd=document.getElementById('userdd');if(!dd||!FB_CONFIG.apiKey)return;
   const u=FB.user,open=!!dd.querySelector('.usermenu.open');
@@ -6156,7 +6157,7 @@ function fbRenderUI(){
       <div class="um-item" onclick="fbMenu(null,false);shInvites(true)">📥 ${LN('โปรไฟล์ที่แชร์ให้ฉัน','Profiles shared with me')}</div>
       <div class="um-item" onclick="fbMenu(null,false);shDialog()">👥 ${LN('แชร์โปรไฟล์นี้','Share this profile')}</div>
       <div class="um-item" onclick="fbRestore()">↩ ${LN('กู้ข้อมูลก่อนหน้า','Restore an earlier version')}</div>
-      ${u&&u.emailVerified!==false&&FB_ADMINS.includes(String(u.email||'').toLowerCase())?`<a class="um-item" href="admin/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">🛡️ ${LN('หน้าผู้ดูแล (Admin)','Admin page')}</a>`:''}
+      ${u&&FB.adm?`<a class="um-item" href="admin/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">🛡️ ${LN('หน้าผู้ดูแล (Admin)','Admin page')}</a>`:''}
       <div class="um-item" onclick="fbLogout()">${FB_OUT} ${LN('ออกจากระบบ','Sign out')}</div>
     </div><span class="${dot}" id="fbDot" title="${LN('จุดสถานะซิงค์: เหลืองกะพริบ = กำลังบันทึกขึ้นคลาวด์ · เขียว = บันทึกแล้ว · แดง = ยังไม่ได้ซิงค์ (เปิดเมนูบัญชีเพื่อดู)','Sync dot: blinking yellow = saving to the cloud · green = saved · red = not synced (open the account menu for details)')}"></span>`;
 }
@@ -6183,7 +6184,7 @@ function fbLogin(){
 }
 function fbLogout(){if(FB.auth)FB.auth.signOut();fbToast(LN('ออกจากระบบแล้ว (ข้อมูลในเครื่องยังอยู่)','Signed out (the data on this device is kept)'));}
 function fbOnLogin(u){
-  FB.user=u;FB.ref=FB.db.collection(FB_COL).doc(u.uid);FB.paused=false;FB.ss='syncing';FB.state='syncing';
+  FB.user=u;FB.adm=false;fbAdmChk(u);FB.ref=FB.db.collection(FB_COL).doc(u.uid);FB.paused=false;FB.ss='syncing';FB.state='syncing';
   const m=fbMeta();
   if(m.uid===u.uid&&m.ver!=null){FB.ver=m.ver;FB.sig=m.sig==null?null:m.sig;FB.dirty=FB.dirty||!!m.dirty;}   // เก็บธงงานค้างที่เกิดก่อนล็อกอินกู้เสร็จไว้ ไม่ล้างทิ้ง
   else{FB.ver=null;FB.sig=null;}
