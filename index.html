@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>/* v-early: ใส่ธีม/โหมดก่อนวาดหน้า กันธีมคลาสสิกแวบตอนเปิด */(function(){try{var d=document.documentElement,k=localStorage.getItem('travian-skin')||'',t=localStorage.getItem('travian-theme')||'',m=t||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t)d.setAttribute('data-theme',t);d.setAttribute('data-mode',m);if(k)d.setAttribute('data-skin',k);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Travian Resource Manager v2.47.5</title>
+<title>Travian Resource Manager v2.47.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2d6a56">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/tr-192.png">
@@ -1357,7 +1357,7 @@ button.sw.on i{background:var(--accent)}button.sw.on i::after{left:17px}button.s
 <body>
 <header>
   <button id="hdrTog" class="hdrtog" type="button" onclick="hdrToggle()" aria-label="Menu"></button>
-  <h1><span class="logo"><img src="icons/logo-128.png" alt="" class="logoimg"></span><span>Travian Resource Manager <span id="appver" class="ver" title="ดู Change Log" onclick="openLog()" style="cursor:pointer">v2.47.5</span><small>จัดการทรัพยากร · Celebration · ฝึกทหาร</small><small class="hdrworld" id="hdrWorld" data-noi18n></small></span></h1>
+  <h1><span class="logo"><img src="icons/logo-128.png" alt="" class="logoimg"></span><span>Travian Resource Manager <span id="appver" class="ver" title="ดู Change Log" onclick="openLog()" style="cursor:pointer">v2.47.6</span><small>จัดการทรัพยากร · Celebration · ฝึกทหาร</small><small class="hdrworld" id="hdrWorld" data-noi18n></small></span></h1>
   <div class="hctl">
   <span class="srvbox"><span title="เซิร์ฟเวอร์ (โลกเกม) ที่กำลังใช้งาน แต่ละเซิร์ฟเวอร์มีเมืองและการตั้งค่าแยกกัน"><img class="hic hsrv" src="icons/hdr/server.png" alt=""></span><select id="srv" onchange="switchServer(+this.value)"></select><span id="shBadge" class="shbadge" role="button" tabindex="0" onclick="shDialog()" hidden><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span>
     <button onclick="addServer()" title="เพิ่มเซิร์ฟเวอร์" aria-label="เพิ่มเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/add.png" alt=""></button><button onclick="renameServer()" title="เปลี่ยนชื่อ" aria-label="เปลี่ยนชื่อ"><img class="hic" src="icons/hdr/rename.png" alt=""></button><button onclick="dupServer()" title="ทำสำเนาเซิร์ฟเวอร์" aria-label="ทำสำเนาเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/copy.png" alt=""></button><button class="shbtn" onclick="shDialog()" title="แชร์โปรไฟล์นี้ให้เพื่อน (Dual)" aria-label="แชร์โปรไฟล์นี้ให้เพื่อน (Dual)"><img class="hic" src="icons/hdr/share.png?v=2" alt=""></button><button onclick="delServer()" title="ลบเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/delete.png" alt=""></button></span>
@@ -1760,7 +1760,7 @@ function calc(t){
 
 /* ============ หลายเซิร์ฟเวอร์ + Save / Load ============ */
 // M = ข้อมูลทั้งไฟล์ {servers:[...], active}; S = เซิร์ฟเวอร์ที่กำลังใช้งาน (ทุกฟังก์ชันเดิมใช้ S เหมือนเดิม)
-const APP_VERSION='2.47.5';
+const APP_VERSION='2.47.6';
 // PWA: ติดตั้งเป็นแอปบนมือถือ/คอม (เฉพาะเมื่อเปิดผ่าน https) · sw.js อยู่ที่รากของเว็บ ใช้ร่วมกับ Scout
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 // ⏳ วันหมดอายุ (ผู้ใช้ 16 พ.ย.): ข้อมูลแชร์ / สถิติ / รายชื่อเซิร์ฟ map ที่ไม่มีใครแตะเกิน 1 ปี Firestore TTL ลบให้เอง (ตั้ง policy เองใน Google Cloud console, field exp)
@@ -1999,6 +1999,8 @@ function parseMapSql(t){
 function decHtml(s){if(!/&[#a-z0-9]+;/i.test(s))return s;const e=document.createElement('textarea');e.innerHTML=s;return e.value;}
 // ลิงก์ไปหน้าในเกม (ผู้ใช้กดเอง เปิดแท็บใหม่) · ไม่มีที่อยู่เซิร์ฟเวอร์ = ข้อความธรรมดา
 function mpGL(path,html,title){const b=mapBase(S.mapUrl);if(!b)return html;return `<a class="mpgl" href="${b}${path}" target="_blank" rel="noopener" title="${esc(title)}">${html}<span class="mpglx">↗</span></a>`;}
+/* v2.47.6 ความปลอดภัย: แท็บที่เปิดให้ ตัดการเชื่อมกลับมาที่แอป (window.opener) */
+function openTab(u){const w=window.open(u,'_blank');if(w)try{w.opener=null;}catch(e){}return w;}
 function mapBase(u){u=String(u||'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\s]/g,'');if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return x.origin+'/';}catch(e){return '';}}
 // ⚡ ความเร็วจากที่อยู่เซิร์ฟเวอร์ (v2.6.9 ผู้ใช้: ลิงก์มี x1/x2/x3 อยู่แล้ว ตั้งให้เลย) · เช่น ts21.x2.asia → x2 · ไม่มี xN หรือเกิน x3 = ไม่แตะ
 const hostSpeed=u=>{let h='';try{h=new URL(u).host;}catch(e){return 0;}const m=h.match(/(?:^|\.)x(\d+)\./i);return m?+m[1]:0;};
@@ -3202,10 +3204,10 @@ function trLinkSpr(src,e){const b=mapBase(S.mapUrl),d=D(e.to),sd=trDid(src),dd=t
   return sprParts(e.r).map((r,q)=>({mi:SPR_M[q],r,url:`${b}build.php?newdid=${sd}&gid=17&t=3&did_dest=${dd}&r1=${r[0]}&r2=${r[1]}&r3=${r[2]}&r4=${r[3]}&trade_route_mode=deliver&hour=0&minute=${SPR_M[q]}&repeat=1&every=1&action=traderoute`}));}
 function townLinks(t){const U=[];(t&&t.exports||[]).forEach(e=>{if(!(e.pend==='new'||(e.spr&&e.pend==='edit')))return;   /* v2.39.11 (ผู้ใช้): ลิงก์รวมทั้งเมือง ใช้หลัง 🔁 สร้างใหม่ตามแผน */
   if(e.spr){const Ls=trLinkSpr(t,e);if(!Ls[0].err)Ls.forEach(L=>U.push(L.url));}else{const L=trLink(t,e);if(L&&L.url)U.push(L.url);}});return U;}
-function townOpenAll(id){const t=S.towns.find(x=>x.id===id),U=townLinks(t);if(!U.length)return;let bl=0;U.forEach(u=>{if(!window.open(u,'_blank'))bl++;});
+function townOpenAll(id){const t=S.towns.find(x=>x.id===id),U=townLinks(t);if(!U.length)return;let bl=0;U.forEach(u=>{if(!openTab(u))bl++;});
   if(bl)toast(LN(`เบราว์เซอร์บล็อก ${bl} แท็บ · กดอนุญาตป๊อปอัปให้เว็บนี้ (ไอคอนที่ช่องที่อยู่) แล้วกดใหม่`,`The browser blocked ${bl} tab(s) · allow pop-ups for this site (icon in the address bar) and try again`));}
 function sprOpenAll(sid,to){const src=S.towns.find(t=>t.id===sid);const e=src&&src.exports.find(x=>x.to===to);if(!e)return;const Ls=trLinkSpr(src,e);if(Ls[0].err){toast(Ls[0].err);return;}   /* v2.39.10 (ผู้ใช้): กดทีเดียวเปิด 4 แท็บ เฉพาะคอม */
-  let bl=0;Ls.forEach(L=>{const w=window.open(L.url,'_blank');if(!w)bl++;});
+  let bl=0;Ls.forEach(L=>{const w=openTab(L.url);if(!w)bl++;});
   if(bl)toast(LN(`เบราว์เซอร์บล็อก ${bl} แท็บ · กดอนุญาตป๊อปอัปให้เว็บนี้ (ไอคอนที่ช่องที่อยู่) แล้วกดใหม่`,`The browser blocked ${bl} tab(s) · allow pop-ups for this site (icon in the address bar) and try again`));}
 function trLink(src,e){const b=mapBase(S.mapUrl),d=D(e.to),sd=trDid(src),dd=trDid(d);
   if(!b)return {err:LN('ใส่ที่อยู่เซิร์ฟเวอร์ก่อน','Enter the server address first')};
@@ -4537,7 +4539,7 @@ function inaAckActive(){const H=inaHist();Object.values(S.farm||{}).forEach(f=>{
 function inaAck(k){inaCfg();if(k==='own'){S.farmNote.own.forEach(o=>{const f=S.farm[o.vid],r=MP.byVid&&MP.byVid.get(o.vid);if(f&&r){f.uid=r.uid;f.player=r.player;delete f.ownSeen;}});}S.farmNote[k]=[];autosave();renderAll();}
 function inaCopy(list){copyText(list.map(o=>`(${o.x}|${o.y})`).join('\n'));}
 function inaGameUrl(x,y){const b=mapBase(S.mapUrl);return b?`${b}position_details.php?x=${x}&y=${y}`:'';}
-function inaOpenPage(){const L=window._inaPage||[];let bl=0;L.forEach(o=>{const u=inaGameUrl(o.x,o.y);if(u&&!window.open(u,'_blank'))bl++;});
+function inaOpenPage(){const L=window._inaPage||[];let bl=0;L.forEach(o=>{const u=inaGameUrl(o.x,o.y);if(u&&!openTab(u))bl++;});
   if(bl)toast(LN(`เบราว์เซอร์บล็อก ${bl} แท็บ · กดอนุญาตป๊อปอัปให้เว็บนี้ (ไอคอนที่ช่องที่อยู่) แล้วกดใหม่`,`The browser blocked ${bl} tab(s) · allow pop-ups for this site (icon in the address bar) and try again`));}
 function inaAmK(){return inaCfg().am==='in'?'inc':'ex';}
 function inaExAdd(aid){const c=inaCfg(),k=inaAmK();if(!c[k])c[k]=[];aid=+aid;if(aid&&!c[k].includes(aid))c[k].push(aid);c.pg=0;autosave();renderAll();}
@@ -4645,7 +4647,7 @@ async function oaFiles(list){const fl=[...(list||[])].filter(f=>/^image\//.test(
 function oaClear(){if(!confirm(LN('ล้างรูปและรายการโอที่เก็บไว้ทั้งหมด? (ติ๊กฟาร์มลิสต์ยังอยู่)','Clear all saved images and oases? (farm-list ticks stay)')))return;S.oaImgs=[];autosave();OAS.pg=0;renderAll();}
 function oaSet(k,v){if(k==='r'){v=Math.max(0,Math.round(+v||0));S.oaR=v;autosave();}OAS[k]=v;if(k!=='pg')OAS.pg=0;renderAll();}
 function oaSaveSrv(){const i=document.getElementById('oasrv');const b=mapBase(i&&i.value);if(!b){toast(LN('ที่อยู่เซิร์ฟเวอร์ไม่ถูกต้อง','Invalid server address'));return;}S.mapUrl=b;autosave();renderAll();}
-function oaOpenPage(){let bl=0;(window._oaPage||[]).forEach(o=>{const u=oaGameUrl(o.x,o.y);if(u&&!window.open(u,'_blank'))bl++;});
+function oaOpenPage(){let bl=0;(window._oaPage||[]).forEach(o=>{const u=oaGameUrl(o.x,o.y);if(u&&!openTab(u))bl++;});
   if(bl)toast(LN(`เบราว์เซอร์บล็อก ${bl} แท็บ · กดอนุญาตป๊อปอัปให้เว็บนี้ (ไอคอนที่ช่องที่อยู่) แล้วกดใหม่`,`The browser blocked ${bl} tab(s) · allow pop-ups for this site (icon in the address bar) and try again`));}
 document.addEventListener('paste',e=>{if(view!=='oa'&&view!=='ina')return;const t=e.target,tg=t&&t.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||(t&&t.isContentEditable))return;
   const fs=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(f=>/^image\//.test(f.type));if(fs.length&&view==='oa'){e.preventDefault();oaFiles(fs);return;}
