@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>TRM Admin</title>
+<style>
+:root{--bg:#1d1a26;--panel:#262132;--row:#2d2740;--line:#3a3448;--ink:#ece6f5;--mute:#a9a0ba;--accent:#e0b040;--good:#5fd27a;--warn:#ff9e5e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,"Noto Sans Thai",sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#3a1020;border-bottom:2px solid var(--accent)}header h1{font-size:17px;margin:0;flex:1}
+button{background:var(--row);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:inherit;cursor:pointer}button.pri{background:var(--accent);color:#222;border-color:var(--accent);font-weight:700}
+main{padding:12px;max-width:1300px;margin:auto}.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.note{color:var(--mute);font-size:13px}.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button.on{background:var(--accent);color:#222;font-weight:700}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600;font-size:12px}tr.u{cursor:pointer}tr.u:hover,tr.u.on{background:var(--row)}
+.scroll{overflow:auto}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.chip{display:inline-block;background:var(--row);border-radius:999px;padding:0 8px;margin:1px;font-size:12px}pre{white-space:pre-wrap;word-break:break-all;max-height:420px;overflow:auto;background:#141119;padding:8px;border-radius:8px;font-size:12px}
+input[type=search]{width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--row);color:var(--ink);font:inherit;margin-bottom:8px}h3{margin:4px 0 8px;font-size:15px}.err{color:var(--warn)}
+</style></head><body>
+<header><h1>🛡️ TRM Admin <span class="note">ดูข้อมูลผู้ใช้ (อ่านอย่างเดียว)</span></h1><span id="who" class="note"></span><button id="btnIn" class="pri" onclick="signIn()">เข้าสู่ระบบ Google</button><button id="btnOut" hidden onclick="FB.auth.signOut()">ออก</button></header>
+<main id="app"><div class="box note">⏳ กำลังโหลด…</div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+/* TRM Admin v1.0 (29 ธ.ค. 2026): ผู้ดูแลดูข้อมูลของผู้ใช้แต่ละคน · อ่าน + ดาวน์โหลดเท่านั้น ไม่มีการเขียน · สิทธิ์อ่านกำหนดในกฎ Firestore (isAdmin) */
+const FB_CONFIG={apiKey:"AIzaSyCHSWFwOZYoCGRV0i-Ai_LHBxD36AYkSRM",authDomain:"travian-manager-c3b13.firebaseapp.com",projectId:"travian-manager-c3b13",storageBucket:"travian-manager-c3b13.firebasestorage.app",messagingSenderId:"271817675852",appId:"1:271817675852:web:7e74d03b957f40a14890e9"};
+const ADMINS=['nawat.chieo@gmail.com'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT=t=>{const d=t&&t.toDate?t.toDate():(t?new Date(t):null);return d&&!isNaN(d)?d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'—';};
+const ago=t=>{const d=t&&t.toDate?t.toDate():null;if(!d)return '';const m=(Date.now()-d)/60000;return m<60?Math.round(m)+' นาที':m<1440?Math.round(m/60)+' ชม.':Math.round(m/1440)+' วัน';};
+const $=id=>document.getElementById(id);
+const FB={},ST={tab:'main',users:{main:[],scout:[]},sel:null,q:''};
+function signIn(){FB.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alertBox('เข้าสู่ระบบไม่ได้: '+e.message));}
+function alertBox(m){$('app').innerHTML=`<div class="box err">${esc(m)}</div>`;}
+function init(){try{firebase.initializeApp(FB_CONFIG);FB.auth=firebase.auth();FB.db=firebase.firestore();}catch(e){alertBox('โหลด Firebase ไม่ได้: '+e.message);return;}
+  FB.auth.onAuthStateChanged(async u=>{FB.user=u;$('btnIn').hidden=!!u;$('btnOut').hidden=!u;$('who').textContent=u?u.email:'';
+    if(!u){$('app').innerHTML='<div class="box">เข้าสู่ระบบด้วย Gmail ของผู้ดูแล</div>';return;}
+    if(!ADMINS.includes(String(u.email||'').toLowerCase())){$('app').innerHTML='<div class="box err">บัญชีนี้ไม่ใช่ผู้ดูแล</div>';return;}
+    await loadUsers();});}
+async function loadUsers(){$('app').innerHTML='<div class="box note">⏳ กำลังโหลดรายชื่อผู้ใช้…</div>';
+  try{const [a,b]=await Promise.all([FB.db.collection('users').get(),FB.db.collection('scoutusers').get()]);
+    const rows=sn=>sn.docs.map(d=>Object.assign({uid:d.id},d.data())).sort((x,y)=>((y.lastSeen&&y.lastSeen.toMillis())||0)-((x.lastSeen&&x.lastSeen.toMillis())||0));
+    ST.users.main=rows(a);ST.users.scout=rows(b);render();}
+  catch(e){alertBox('อ่านข้อมูลไม่ได้ ('+e.code+') · กฎฐานข้อมูลอาจยังไม่ได้อัปเดต หรืออีเมลไม่ใช่ผู้ดูแล');}}
+function list(){const L=ST.users[ST.tab],q=ST.q.toLowerCase(),R=L.filter(u=>!q||[u.email,u.name,(u.hosts||[]).join(' '),(u.profiles||[]).join(' ')].join(' ').toLowerCase().includes(q));
+  return `<input type="search" placeholder="🔍 ค้นหา อีเมล ชื่อ เซิร์ฟ โปรไฟล์" value="${esc(ST.q)}" oninput="ST.q=this.value;$('ul').innerHTML=list()">`+`<div class="scroll" id="ul"><table><tr><th>ผู้ใช้</th><th>เซิร์ฟ / โปรไฟล์</th><th>เวอร์ชัน</th><th>ล่าสุด</th></tr>`+
+   R.map(u=>`<tr class="u${ST.sel===u.uid?' on':''}" onclick="pick('${esc(u.uid)}')"><td><b>${esc(u.name||'—')}</b><br><span class="note">${esc(u.email)}</span></td><td>${(u.hosts||[]).map(h=>`<span class="chip">${esc(h.replace('.travian.com',''))}</span>`).join('')}<br><span class="note">${(u.profiles||[]).map(esc).join(' · ')}</span>${ST.tab==='scout'?`<br><span class="note">ตาราง ${+u.nOps||0} · แชร์ ${+u.nShared||0} · ใหญ่สุด ${+u.maxA||0}×${+u.maxB||0}</span>`:''}</td><td>${esc(u.appVer)}</td><td>${fmtT(u.lastSeen)}<br><span class="note">${ago(u.lastSeen)}</span></td></tr>`).join('')+`</table></div>`;}
+function render(){$('app').innerHTML=`<div class="tabs"><button class="${ST.tab==='main'?'on':''}" onclick="ST.tab='main';ST.sel=null;render()">🏰 แอปหลัก (${ST.users.main.length})</button><button class="${ST.tab==='scout'?'on':''}" onclick="ST.tab='scout';ST.sel=null;render()">🔭 สอดแนม (${ST.users.scout.length})</button><button onclick="loadUsers()">↻ โหลดใหม่</button></div>
+  <div class="grid"><div class="box">${list()}</div><div class="box" id="det"><p class="note">เลือกผู้ใช้ทางซ้าย เพื่อดูข้อมูลที่ตั้งไว้</p></div></div>`;if(ST.sel)pick(ST.sel);}
+function dl(name,obj){const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+const fname=(u,k)=>`${k}-${String(u.email||u.uid).replace(/[^a-z0-9._-]+/gi,'_')}-${new Date().toISOString().slice(0,10)}.json`;
+async function pick(uid){ST.sel=uid;document.querySelectorAll('tr.u').forEach(r=>r.classList.toggle('on',r.getAttribute('onclick').includes(uid)));
+  const u=ST.users[ST.tab].find(x=>x.uid===uid)||{uid},D=$('det');D.innerHTML='<p class="note">⏳ กำลังโหลด…</p>';
+  try{ST.tab==='main'?await detMain(u,D):await detScout(u,D);}catch(e){D.innerHTML=`<p class="err">อ่านไม่ได้: ${esc(e.code||e.message)}</p>`;}}
+async function detMain(u,D){const sn=await FB.db.collection('travian').doc(u.uid).get();
+  if(!sn.exists){D.innerHTML=`<h3>${esc(u.name||u.email)}</h3><p class="note">ยังไม่มีข้อมูลซิงค์บนคลาวด์ (ใช้แอปแบบไม่ซิงค์)</p>`;return;}
+  const r=sn.data();let M=null;try{M=JSON.parse(r.data);}catch(e){}
+  window._dlM=()=>dl(fname(u,'trm'),M);
+  const SV=(M&&M.servers)||[];
+  D.innerHTML=`<h3>${esc(u.name||'—')} <span class="note">${esc(u.email)}</span></h3>
+   <p class="note">ซิงค์ล่าสุด ${fmtT(r.updatedAt)} · ฉบับที่ ${+r.version||0} · เครื่อง ${esc(r.device||'—')} · ขนาด ${Math.round(String(r.data||'').length/1024)} KB · แอป v${esc(M&&M.appVersion||'?')}</p>
+   <p><button class="pri" onclick="_dlM()" ${M?'':'disabled'}>⬇ ดาวน์โหลด (เปิดในแอปหลักได้: นำเข้าไฟล์)</button></p>
+   ${SV.map((s,i)=>{const T=s.towns||[],F=s.folders||[],fn=id=>{const f=F.find(x=>x.id===id);return f?f.name:'';},nR=T.reduce((a,t)=>a+((t.exports||[]).length),0);
+     return `<details ${i===0?'open':''}><summary><b>${esc(s.name||('โปรไฟล์ '+(i+1)))}</b> · ${esc(s.mapUrl||'')} · ${T.length} เมือง · ${F.length} กลุ่ม · ${nR} เส้นทาง${s.mapPlayer?' · ผู้เล่น '+esc(s.mapPlayer):''}</summary>
+      <div class="scroll"><table><tr><th>#</th><th>เมือง</th><th>พิกัด</th><th>ชนิด</th><th>กลุ่ม</th><th>เส้นทางส่งออก</th></tr>${T.map((t,k)=>`<tr><td>${k+1}</td><td>${esc(t.name)}</td><td>${t.x!=null&&t.x!==''?esc(t.x)+'|'+esc(t.y):'—'}</td><td>${t.type==='mil'?'ทหาร':'แร่'}</td><td>${esc(fn(t.folder))}</td><td>${(t.exports||[]).length}</td></tr>`).join('')}</table></div>
+      <details><summary class="note">ตั้งค่าอื่นของโปรไฟล์นี้ (JSON)</summary><pre>${esc(JSON.stringify(Object.fromEntries(Object.entries(s).filter(([k])=>!['towns'].includes(k))),null,1).slice(0,60000))}</pre></details></details>`;}).join('')}
+   <details><summary class="note">ข้อมูลทั้งหมด (JSON ดิบ)</summary><pre>${esc(JSON.stringify(M,null,1).slice(0,150000))}</pre></details>`;}
+async function detScout(u,D){const [me,ops]=await Promise.all([FB.db.collection('scoutme').doc(u.uid).get(),FB.db.collection('scoutops').where('owner','==',u.uid).get()]);
+  let P=null;if(me.exists){const r=me.data();try{P=typeof r.data==='string'?JSON.parse(r.data):r;}catch(e){P=r;}}
+  const O=ops.docs.map(d=>{const x=d.data();let data=x.data;try{if(typeof data==='string')data=JSON.parse(data);}catch(e){}return Object.assign({id:d.id},x,{data});});
+  window._dlS=()=>dl(fname(u,'scout'),{me:P,ops:O});
+  D.innerHTML=`<h3>${esc(u.name||'—')} <span class="note">${esc(u.email)}</span></h3>
+   <p class="note">ข้อมูลส่วนตัว: ${me.exists?'มี · อัปเดต '+fmtT(me.data().updatedAt):'ไม่มี'} · ตารางที่เป็นเจ้าของ ${O.length}</p>
+   <p><button class="pri" onclick="_dlS()">⬇ ดาวน์โหลด (JSON)</button></p>
+   ${O.length?`<div class="scroll"><table><tr><th>ตาราง</th><th>สมาชิก</th><th>อัปเดต</th></tr>${O.map(o=>`<tr><td><b>${esc(o.name||(o.data&&o.data.name)||o.id)}</b></td><td>${(o.emails||[]).map(e=>`<span class="chip">${esc(e)} · ${esc((o.roles||{})[e]||'')}</span>`).join('')}</td><td>${fmtT(o.updatedAt)}</td></tr>`).join('')}</table></div>`:''}
+   <details><summary class="note">ข้อมูลส่วนตัว (JSON ดิบ)</summary><pre>${esc(JSON.stringify(P,null,1).slice(0,100000))}</pre></details>
+   <details><summary class="note">ตาราง (JSON ดิบ)</summary><pre>${esc(JSON.stringify(O,null,1).slice(0,150000))}</pre></details>`;}
+init();
+</script></body></html>

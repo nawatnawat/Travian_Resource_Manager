@@ -3,14 +3,22 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ผู้ดูแล (ผู้ใช้ 29 ธ.ค. 2026): อ่านข้อมูลของทุกคนได้ผ่านหน้า admin/ · อ่านอย่างเดียว ไม่มีสิทธิ์เขียน/ลบเพิ่ม
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['nawat.chieo@gmail.com'];
+    }
+
     // ข้อมูลของผู้ใช้แต่ละคน (เดิม): อ่าน/เขียนได้เฉพาะเจ้าของ
     match /travian/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
     }
 
     // สถิติการใช้งานสำหรับผู้ดูแล (ใหม่ · v1.70.0): แต่ละคนเขียนได้เฉพาะใบของตัวเอง · ไม่มีใครอ่านผ่านแอปได้ (ผู้ดูแลดูใน Firebase Console)
     match /users/{uid} {
-      allow read, delete: if false;
+      allow delete: if false;
+      allow read: if isAdmin();
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['email', 'name', 'hosts', 'profiles', 'nProfiles', 'appVer', 'app', 'lastSeen', 'exp'])
         && request.auth.token.email_verified == true
@@ -26,11 +34,13 @@ service cloud.firestore {
     // Travian Scout: ข้อมูลส่วนตัวของแต่ละคน (ใหม่ · Scout v0.30.0) · เจ้าของอ่านเขียนได้เฉพาะใบของตัวเอง
     match /scoutme/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
     }
 
     // สถิติผู้ใช้ Scout (13 พ.ย. 2026): เจ้าของสร้าง/แก้ได้อย่างเดียว ไม่มีใครอ่านผ่านแอป
     match /scoutusers/{uid} {
-      allow read, delete: if false;
+      allow delete: if false;
+      allow read: if isAdmin();
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['email', 'name', 'hosts', 'profiles', 'nProfiles', 'nOps', 'nShared', 'maxA', 'maxB', 'maxSV', 'appVer', 'app', 'lastSeen', 'exp'])
         && request.auth.token.email_verified == true
@@ -63,7 +73,7 @@ service cloud.firestore {
       function isOwner() { return signedIn() && resource.data.owner == request.auth.uid; }
       function isMember() { return signedIn() && request.auth.token.email != null && request.auth.token.email_verified == true && myEmail() in resource.data.emails; }
 
-      allow read: if isOwner() || isMember();
+      allow read: if isOwner() || isMember() || isAdmin();
       allow create: if signedIn()
         && request.resource.data.owner == request.auth.uid
         && request.resource.data.emails is list
@@ -89,7 +99,7 @@ service cloud.firestore {
       // หัวหน้าทีม (lead) ดูแลตารางที่สมาชิกสร้างในโปรไฟล์ทีมได้เหมือนของตัวเอง (ผู้ใช้ 15 พ.ย. 2026)
       function isLead() { return signedIn() && resource.data.get('lead', '') == request.auth.uid; }
 
-      allow read: if isOwner() || isMember() || isLead();
+      allow read: if isOwner() || isMember() || isLead() || isAdmin();
       allow create: if signedIn()
         && request.resource.data.owner == request.auth.uid
         && request.resource.data.emails is list
@@ -114,7 +124,7 @@ service cloud.firestore {
       function tEmail() { return request.auth.token.email.lower(); }
       function tLead() { return tSignedIn() && resource.data.lead == request.auth.uid; }
       function tMember() { return tSignedIn() && request.auth.token.email != null && request.auth.token.email_verified == true && tEmail() in resource.data.emails; }
-      allow read: if tLead() || tMember();
+      allow read: if tLead() || tMember() || isAdmin();
       allow create: if tSignedIn()
         && request.resource.data.lead == request.auth.uid
         && request.resource.data.emails is list
