@@ -11,7 +11,7 @@ main{padding:12px;max-width:1300px;margin:auto}.box{background:var(--panel);bord
 table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600;font-size:12px}tr.u{cursor:pointer}tr.u:hover,tr.u.on{background:var(--row)}
 .scroll{overflow:auto}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
 .chip{display:inline-block;background:var(--row);border-radius:999px;padding:0 8px;margin:1px;font-size:12px}pre{white-space:pre-wrap;word-break:break-all;max-height:420px;overflow:auto;background:#141119;padding:8px;border-radius:8px;font-size:12px}
-input[type=search]{width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--row);color:var(--ink);font:inherit;margin-bottom:8px}h3{margin:4px 0 8px;font-size:15px}.err{color:var(--warn)}
+input[type=search]{width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--row);color:var(--ink);font:inherit;margin-bottom:8px}h3{margin:4px 0 8px;font-size:15px}.err{color:var(--warn)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}.card{background:var(--row);border-radius:10px;padding:8px 10px}.card b{font-size:22px;display:block}.bars{display:grid;gap:3px}.bar{display:grid;grid-template-columns:150px 1fr 40px;align-items:center;gap:6px;font-size:12px}.bar i{display:block;height:10px;border-radius:4px;background:var(--accent)}.ov2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
 </style></head><body>
 <header><h1>🛡️ TRM Admin <span class="note">ดูข้อมูลผู้ใช้ (อ่านอย่างเดียว)</span></h1><span id="who" class="note"></span><button id="btnIn" class="pri" onclick="signIn()">เข้าสู่ระบบ Google</button><button id="btnOut" hidden onclick="FB.auth.signOut()">ออก</button></header>
 <main id="app"><div class="box note">⏳ กำลังโหลด…</div></main>
@@ -44,7 +44,27 @@ async function loadUsers(){$('app').innerHTML='<div class="box note">⏳ กำ�
 function list(){const L=ST.users[ST.tab],q=ST.q.toLowerCase(),R=L.filter(u=>!q||[u.email,u.name,(u.hosts||[]).join(' '),(u.profiles||[]).join(' ')].join(' ').toLowerCase().includes(q));
   return `<input type="search" placeholder="🔍 ค้นหา อีเมล ชื่อ เซิร์ฟ โปรไฟล์" value="${esc(ST.q)}" oninput="ST.q=this.value;$('ul').innerHTML=list()">`+`<div class="scroll" id="ul"><table><tr><th>ผู้ใช้</th><th>เซิร์ฟ / โปรไฟล์</th><th>เวอร์ชัน</th><th>ล่าสุด</th></tr>`+
    R.map(u=>`<tr class="u${ST.sel===u.uid?' on':''}" onclick="pick('${esc(u.uid)}')"><td><b>${esc(u.name||'—')}</b><br><span class="note">${esc(u.email)}</span></td><td>${(u.hosts||[]).map(h=>`<span class="chip">${esc(h.replace('.travian.com',''))}</span>`).join('')}<br><span class="note">${(u.profiles||[]).map(esc).join(' · ')}</span>${ST.tab==='scout'?`<br><span class="note">ตาราง ${+u.nOps||0} · แชร์ ${+u.nShared||0} · ใหญ่สุด ${+u.maxA||0}×${+u.maxB||0}</span>`:''}</td><td>${esc(u.appVer)}</td><td>${fmtT(u.lastSeen)}<br><span class="note">${ago(u.lastSeen)}</span></td></tr>`).join('')+`</table></div>`;}
-function render(){$('app').innerHTML=`<div class="tabs"><button class="${ST.tab==='main'?'on':''}" onclick="ST.tab='main';ST.sel=null;render()">🏰 แอปหลัก (${ST.users.main.length})</button><button class="${ST.tab==='scout'?'on':''}" onclick="ST.tab='scout';ST.sel=null;render()">🔭 สอดแนม (${ST.users.scout.length})</button><button onclick="loadUsers()">↻ โหลดใหม่</button></div>
+function ovHTML(){const day=864e5,now=Date.now(),ms=u=>(u.lastSeen&&u.lastSeen.toMillis)?u.lastSeen.toMillis():0;
+  const act=(L,d)=>L.filter(u=>now-ms(u)<=d*day).length;
+  const card=(t,v,n)=>`<div class="card"><span class="note">${t}</span><b>${v}</b><span class="note">${n||''}</span></div>`;
+  const cnt=(L,f)=>{const m={};L.forEach(u=>[].concat(f(u)||[]).forEach(k=>{if(k)m[k]=(m[k]||0)+1;}));return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+  const bars=(E,max)=>{const top=E.slice(0,max||8),hi=Math.max(1,...top.map(e=>e[1]));return `<div class="bars">${top.map(([k,v])=>`<div class="bar"><span title="${esc(k)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><i style="width:${v?Math.max(4,v/hi*100):0}%"></i><span>${v}</span></div>`).join('')||'<span class="note">—</span>'}</div>`;};
+  const days=L=>{const E=[];for(let i=13;i>=0;i--){const d0=new Date(now-i*day);d0.setHours(0,0,0,0);const a=+d0,b=a+day;E.push([d0.toLocaleDateString('th-TH',{day:'numeric',month:'short'}),L.filter(u=>ms(u)>=a&&ms(u)<b).length]);}return E;};
+  const A=ST.users.main,B=ST.users.scout,both=A.filter(u=>B.some(v=>v.uid===u.uid)).length;
+  const sec=(t,h)=>`<div><h3>${t}</h3>${h}</div>`;
+  return `<details class="box" ${window._ovC?'':'open'} ontoggle="window._ovC=!this.open"><summary><b>📊 ภาพรวม</b></summary><div class="cards" style="margin-top:8px">
+   ${card('🏰 ผู้ใช้แอปหลัก',A.length,`ใช้ใน 24 ชม. ${act(A,1)} · 7 วัน ${act(A,7)} · 30 วัน ${act(A,30)}`)}
+   ${card('🔭 ผู้ใช้สอดแนม',B.length,`ใช้ใน 24 ชม. ${act(B,1)} · 7 วัน ${act(B,7)} · 30 วัน ${act(B,30)}`)}
+   ${card('🤝 ใช้ทั้ง 2 แอป',both,'')}
+   ${card('📋 ตารางสอดแนม',B.reduce((a,u)=>a+(+u.nOps||0),0),`แชร์ออนไลน์ ${B.reduce((a,u)=>a+(+u.nShared||0),0)}`)}
+  </div><div class="ov2">
+   ${sec('🗓️ เข้าใช้ครั้งล่าสุด (แอปหลัก · 14 วัน)',bars(days(A),14))}
+   ${sec('🗓️ เข้าใช้ครั้งล่าสุด (สอดแนม · 14 วัน)',bars(days(B),14))}
+   ${sec('🌐 เซิร์ฟเวอร์ที่ใช้ (คน)',bars(cnt(A.concat(B.filter(v=>!A.some(u=>u.uid===v.uid))),u=>(u.hosts||[]).map(h=>h.replace('.travian.com',''))),10))}
+   ${sec('🔢 เวอร์ชันแอปหลัก',bars(cnt(A,u=>u.appVer),8))}
+   ${sec('🔢 เวอร์ชันสอดแนม',bars(cnt(B,u=>u.appVer),8))}
+  </div><p class="note">"เข้าใช้ครั้งล่าสุด" นับจากวันที่แต่ละคนเปิดแอปครั้งล่าสุด (แอปไม่ได้เก็บประวัติรายวัน) · สถิติอัปเดตเมื่อผู้ใช้ล็อกอินและเปิดแอป (สูงสุดทุก 12 ชม.)</p></details>`;}
+function render(){$('app').innerHTML=`<div class="tabs"><button class="${ST.tab==='main'?'on':''}" onclick="ST.tab='main';ST.sel=null;render()">🏰 แอปหลัก (${ST.users.main.length})</button><button class="${ST.tab==='scout'?'on':''}" onclick="ST.tab='scout';ST.sel=null;render()">🔭 สอดแนม (${ST.users.scout.length})</button><button onclick="loadUsers()">↻ โหลดใหม่</button></div>${ovHTML()}
   <div class="grid"><div class="box">${list()}</div><div class="box" id="det"><p class="note">เลือกผู้ใช้ทางซ้าย เพื่อดูข้อมูลที่ตั้งไว้</p></div></div>`;if(ST.sel)pick(ST.sel);}
 function dl(name,obj){const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 const fname=(u,k)=>`${k}-${String(u.email||u.uid).replace(/[^a-z0-9._-]+/gi,'_')}-${new Date().toISOString().slice(0,10)}.json`;
