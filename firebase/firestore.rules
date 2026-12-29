@@ -1,4 +1,5 @@
 rules_version = '2';
+// 29 ธ.ค. 2026 (ตรวจความปลอดภัย): สมาชิกที่ได้รับเชิญต้องเป็นอีเมลที่ยืนยันแล้ว (email_verified) · สถิติผู้ใช้จำกัดความยาวชื่อ/เวอร์ชัน
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -12,7 +13,11 @@ service cloud.firestore {
       allow read, delete: if false;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['email', 'name', 'hosts', 'profiles', 'nProfiles', 'appVer', 'app', 'lastSeen', 'exp'])
+        && request.auth.token.email_verified == true
         && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.appVer is string && request.resource.data.appVer.size() <= 20
+        && request.resource.data.app is string && request.resource.data.app.size() <= 20
         && request.resource.data.hosts is list && request.resource.data.hosts.size() <= 20
         && request.resource.data.profiles is list && request.resource.data.profiles.size() <= 20
         && request.resource.data.lastSeen == request.time;
@@ -28,7 +33,11 @@ service cloud.firestore {
       allow read, delete: if false;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['email', 'name', 'hosts', 'profiles', 'nProfiles', 'nOps', 'nShared', 'maxA', 'maxB', 'maxSV', 'appVer', 'app', 'lastSeen', 'exp'])
+        && request.auth.token.email_verified == true
         && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.appVer is string && request.resource.data.appVer.size() <= 20
+        && request.resource.data.app is string && request.resource.data.app.size() <= 20
         && request.resource.data.hosts is list && request.resource.data.hosts.size() <= 20
         && request.resource.data.profiles is list && request.resource.data.profiles.size() <= 20
         && request.resource.data.lastSeen == request.time;
@@ -52,7 +61,7 @@ service cloud.firestore {
       function signedIn() { return request.auth != null; }
       function myEmail() { return request.auth.token.email.lower(); }
       function isOwner() { return signedIn() && resource.data.owner == request.auth.uid; }
-      function isMember() { return signedIn() && request.auth.token.email != null && myEmail() in resource.data.emails; }
+      function isMember() { return signedIn() && request.auth.token.email != null && request.auth.token.email_verified == true && myEmail() in resource.data.emails; }
 
       allow read: if isOwner() || isMember();
       allow create: if signedIn()
@@ -75,7 +84,7 @@ service cloud.firestore {
       function signedIn() { return request.auth != null; }
       function myEmail() { return request.auth.token.email.lower(); }
       function isOwner() { return signedIn() && resource.data.owner == request.auth.uid; }
-      function isMember() { return signedIn() && request.auth.token.email != null && myEmail() in resource.data.emails; }
+      function isMember() { return signedIn() && request.auth.token.email != null && request.auth.token.email_verified == true && myEmail() in resource.data.emails; }
 
       // หัวหน้าทีม (lead) ดูแลตารางที่สมาชิกสร้างในโปรไฟล์ทีมได้เหมือนของตัวเอง (ผู้ใช้ 15 พ.ย. 2026)
       function isLead() { return signedIn() && resource.data.get('lead', '') == request.auth.uid; }
@@ -104,7 +113,7 @@ service cloud.firestore {
       function tSignedIn() { return request.auth != null; }
       function tEmail() { return request.auth.token.email.lower(); }
       function tLead() { return tSignedIn() && resource.data.lead == request.auth.uid; }
-      function tMember() { return tSignedIn() && request.auth.token.email != null && tEmail() in resource.data.emails; }
+      function tMember() { return tSignedIn() && request.auth.token.email != null && request.auth.token.email_verified == true && tEmail() in resource.data.emails; }
       allow read: if tLead() || tMember();
       allow create: if tSignedIn()
         && request.resource.data.lead == request.auth.uid
