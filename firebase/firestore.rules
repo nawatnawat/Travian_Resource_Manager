@@ -53,6 +53,23 @@ service cloud.firestore {
         && request.resource.data.lastSeen == request.time;
     }
 
+    // สถิติไม่ระบุตัวตนของเครื่องที่ไม่ได้ล็อกอิน (29 ธ.ค. 2026): เขียนได้โดยไม่ต้องล็อกอิน แต่รูปแบบถูกจำกัด · อ่านได้เฉพาะผู้ดูแล
+    match /anon/{id} {
+      allow read: if isAdmin();
+      allow delete: if false;
+      allow create, update: if id.matches('^[a-z0-9]{20}_(main|scout)$')
+        && request.resource.data.keys().hasOnly(['app', 'appVer', 'hosts', 'nTowns', 'nProfiles', 'mob', 'lang', 'lastSeen', 'exp'])
+        && request.resource.data.app in ['main', 'scout']
+        && request.resource.data.appVer is string && request.resource.data.appVer.size() <= 20
+        && request.resource.data.hosts is list && request.resource.data.hosts.size() <= 5
+        && request.resource.data.nTowns is int && request.resource.data.nTowns >= 0 && request.resource.data.nTowns <= 9999
+        && request.resource.data.nProfiles is int && request.resource.data.nProfiles >= 0 && request.resource.data.nProfiles <= 99
+        && request.resource.data.mob is bool
+        && request.resource.data.lang in ['th', 'en']
+        && request.resource.data.lastSeen == request.time
+        && request.resource.data.exp is timestamp;
+    }
+
     // รายชื่อเซิร์ฟเวอร์ที่ผู้ใช้แอปเลือก (เดิม) ให้ GitHub ดึง map.sql ให้ทุกวัน
     match /mapServers/{host} {
       allow read: if true;

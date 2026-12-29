@@ -27,7 +27,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const fmtT=t=>{const d=t&&t.toDate?t.toDate():(t?new Date(t):null);return d&&!isNaN(d)?d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'—';};
 const ago=t=>{const d=t&&t.toDate?t.toDate():null;if(!d)return '';const m=(Date.now()-d)/60000;return m<60?Math.round(m)+' นาที':m<1440?Math.round(m/60)+' ชม.':Math.round(m/1440)+' วัน';};
 const $=id=>document.getElementById(id);
-const FB={},ST={tab:'main',users:{main:[],scout:[]},sel:null,q:''};
+const FB={},ST={tab:'main',users:{main:[],scout:[]},anon:[],sel:null,q:''};
 function signIn(){FB.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alertBox('เข้าสู่ระบบไม่ได้: '+e.message));}
 function alertBox(m){$('app').innerHTML=`<div class="box err">${esc(m)}</div>`;}
 function init(){try{firebase.initializeApp(FB_CONFIG);FB.auth=firebase.auth();FB.db=firebase.firestore();}catch(e){alertBox('โหลด Firebase ไม่ได้: '+e.message);return;}
@@ -39,7 +39,9 @@ function init(){try{firebase.initializeApp(FB_CONFIG);FB.auth=firebase.auth();FB
 async function loadUsers(){$('app').innerHTML='<div class="box note">⏳ กำลังโหลดรายชื่อผู้ใช้…</div>';
   try{const [a,b]=await Promise.all([FB.db.collection('users').get(),FB.db.collection('scoutusers').get()]);
     const rows=sn=>sn.docs.map(d=>Object.assign({uid:d.id},d.data())).sort((x,y)=>((y.lastSeen&&y.lastSeen.toMillis())||0)-((x.lastSeen&&x.lastSeen.toMillis())||0));
-    ST.users.main=rows(a);ST.users.scout=rows(b);render();}
+    ST.users.main=rows(a);ST.users.scout=rows(b);
+    try{ST.anon=rows(await FB.db.collection('anon').get());}catch(e){ST.anon=[];}
+    render();}
   catch(e){alertBox('อ่านข้อมูลไม่ได้ ('+e.code+') · กฎฐานข้อมูลอาจยังไม่ได้อัปเดต หรืออีเมลไม่ใช่ผู้ดูแล');}}
 function list(){const L=ST.users[ST.tab],q=ST.q.toLowerCase(),R=L.filter(u=>!q||[u.email,u.name,(u.hosts||[]).join(' '),(u.profiles||[]).join(' ')].join(' ').toLowerCase().includes(q));
   return `<input type="search" placeholder="🔍 ค้นหา อีเมล ชื่อ เซิร์ฟ โปรไฟล์" value="${esc(ST.q)}" oninput="ST.q=this.value;$('ul').innerHTML=list()">`+`<div class="scroll" id="ul"><table><tr><th>ผู้ใช้</th><th>เซิร์ฟ / โปรไฟล์</th><th>เวอร์ชัน</th><th>ล่าสุด</th></tr>`+
@@ -56,12 +58,16 @@ function ovHTML(){const day=864e5,now=Date.now(),ms=u=>(u.lastSeen&&u.lastSeen.t
    ${card('🏰 ผู้ใช้แอปหลัก',A.length,`ใช้ใน 24 ชม. ${act(A,1)} · 7 วัน ${act(A,7)} · 30 วัน ${act(A,30)}`)}
    ${card('🔭 ผู้ใช้สอดแนม',B.length,`ใช้ใน 24 ชม. ${act(B,1)} · 7 วัน ${act(B,7)} · 30 วัน ${act(B,30)}`)}
    ${card('🤝 ใช้ทั้ง 2 แอป',both,'')}
+   ${(()=>{const N=ST.anon,am=N.filter(u=>u.app==='main'),as=N.filter(u=>u.app==='scout');return card('👤 ไม่ล็อกอิน (เครื่อง)',N.length,`แอปหลัก ${am.length} · สอดแนม ${as.length}<br>24 ชม. ${act(N,1)} · 7 วัน ${act(N,7)} · 30 วัน ${act(N,30)}`);})()}
    ${card('📋 ตารางสอดแนม',B.reduce((a,u)=>a+(+u.nOps||0),0),`แชร์ออนไลน์ ${B.reduce((a,u)=>a+(+u.nShared||0),0)}`)}
   </div><div class="ov2">
    ${sec('🗓️ เข้าใช้ครั้งล่าสุด (แอปหลัก · 14 วัน)',bars(days(A),14))}
    ${sec('🗓️ เข้าใช้ครั้งล่าสุด (สอดแนม · 14 วัน)',bars(days(B),14))}
    ${sec('🌐 เซิร์ฟเวอร์ที่ใช้ (คน)',bars(cnt(A.concat(B.filter(v=>!A.some(u=>u.uid===v.uid))),u=>(u.hosts||[]).map(h=>h.replace('.travian.com',''))),10))}
    ${sec('🔢 เวอร์ชันแอปหลัก',bars(cnt(A,u=>u.appVer),8))}
+   ${sec('👤 ไม่ล็อกอิน: เข้าใช้ครั้งล่าสุด (14 วัน)',bars(days(ST.anon),14))}
+   ${sec('👤 ไม่ล็อกอิน: เซิร์ฟเวอร์',bars(cnt(ST.anon,u=>(u.hosts||[]).map(h=>h.replace('.travian.com',''))),10))}
+   ${sec('👤 ไม่ล็อกอิน: เวอร์ชัน · อุปกรณ์ · ภาษา',bars(cnt(ST.anon,u=>[(u.app==='scout'?'สอดแนม ':'หลัก ')+u.appVer,u.mob?'📱 มือถือ':'💻 คอม',u.lang==='en'?'🇬🇧 EN':'🇹🇭 TH']),12)+`<p class="note">จำนวนเมือง (แอปหลัก) เฉลี่ย ${(()=>{const m=ST.anon.filter(u=>u.app==='main');return m.length?Math.round(m.reduce((a,u)=>a+(+u.nTowns||0),0)/m.length):0;})()} · ไม่มีชื่อหรืออีเมล</p>`)}
    ${sec('🔢 เวอร์ชันสอดแนม',bars(cnt(B,u=>u.appVer),8))}
   </div><p class="note">"เข้าใช้ครั้งล่าสุด" นับจากวันที่แต่ละคนเปิดแอปครั้งล่าสุด (แอปไม่ได้เก็บประวัติรายวัน) · สถิติอัปเดตเมื่อผู้ใช้ล็อกอินและเปิดแอป (สูงสุดทุก 12 ชม.)</p></details>`;}
 function render(){$('app').innerHTML=`<div class="tabs"><button class="${ST.tab==='main'?'on':''}" onclick="ST.tab='main';ST.sel=null;render()">🏰 แอปหลัก (${ST.users.main.length})</button><button class="${ST.tab==='scout'?'on':''}" onclick="ST.tab='scout';ST.sel=null;render()">🔭 สอดแนม (${ST.users.scout.length})</button><button onclick="loadUsers()">↻ โหลดใหม่</button></div>${ovHTML()}
