@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>/* v-early: ใส่ธีม/โหมดก่อนวาดหน้า กันธีมคลาสสิกแวบตอนเปิด */(function(){try{var d=document.documentElement,k=localStorage.getItem('travian-skin')||'',t=localStorage.getItem('travian-theme')||'',m=t||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(t)d.setAttribute('data-theme',t);d.setAttribute('data-mode',m);if(k)d.setAttribute('data-skin',k);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Travian Resource Manager v2.48.0</title>
+<title>Travian Resource Manager v2.48.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2d6a56">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/tr-192.png">
@@ -1357,7 +1357,7 @@ button.sw.on i{background:var(--accent)}button.sw.on i::after{left:17px}button.s
 <body>
 <header>
   <button id="hdrTog" class="hdrtog" type="button" onclick="hdrToggle()" aria-label="Menu"></button>
-  <h1><span class="logo"><img src="icons/logo-128.png" alt="" class="logoimg"></span><span>Travian Resource Manager <span id="appver" class="ver" title="ดู Change Log" onclick="openLog()" style="cursor:pointer">v2.48.0</span><small>จัดการทรัพยากร · Celebration · ฝึกทหาร</small><small class="hdrworld" id="hdrWorld" data-noi18n></small></span></h1>
+  <h1><span class="logo"><img src="icons/logo-128.png" alt="" class="logoimg"></span><span>Travian Resource Manager <span id="appver" class="ver" title="ดู Change Log" onclick="openLog()" style="cursor:pointer">v2.48.1</span><small>จัดการทรัพยากร · Celebration · ฝึกทหาร</small><small class="hdrworld" id="hdrWorld" data-noi18n></small></span></h1>
   <div class="hctl">
   <span class="srvbox"><span title="เซิร์ฟเวอร์ (โลกเกม) ที่กำลังใช้งาน แต่ละเซิร์ฟเวอร์มีเมืองและการตั้งค่าแยกกัน"><img class="hic hsrv" src="icons/hdr/server.png" alt=""></span><select id="srv" onchange="switchServer(+this.value)"></select><span id="shBadge" class="shbadge" role="button" tabindex="0" onclick="shDialog()" hidden><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span>
     <button onclick="addServer()" title="เพิ่มเซิร์ฟเวอร์" aria-label="เพิ่มเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/add.png" alt=""></button><button onclick="renameServer()" title="เปลี่ยนชื่อ" aria-label="เปลี่ยนชื่อ"><img class="hic" src="icons/hdr/rename.png" alt=""></button><button onclick="dupServer()" title="ทำสำเนาเซิร์ฟเวอร์" aria-label="ทำสำเนาเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/copy.png" alt=""></button><button class="shbtn" onclick="shDialog()" title="แชร์โปรไฟล์นี้ให้เพื่อน (Dual)" aria-label="แชร์โปรไฟล์นี้ให้เพื่อน (Dual)"><img class="hic" src="icons/hdr/share.png?v=2" alt=""></button><button onclick="delServer()" title="ลบเซิร์ฟเวอร์"><img class="hic" src="icons/hdr/delete.png" alt=""></button></span>
@@ -1760,7 +1760,7 @@ function calc(t){
 
 /* ============ หลายเซิร์ฟเวอร์ + Save / Load ============ */
 // M = ข้อมูลทั้งไฟล์ {servers:[...], active}; S = เซิร์ฟเวอร์ที่กำลังใช้งาน (ทุกฟังก์ชันเดิมใช้ S เหมือนเดิม)
-const APP_VERSION='2.48.0';
+const APP_VERSION='2.48.1';
 // PWA: ติดตั้งเป็นแอปบนมือถือ/คอม (เฉพาะเมื่อเปิดผ่าน https) · sw.js อยู่ที่รากของเว็บ ใช้ร่วมกับ Scout
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 // ⏳ วันหมดอายุ (ผู้ใช้ 16 พ.ย.): ข้อมูลแชร์ / สถิติ / รายชื่อเซิร์ฟ map ที่ไม่มีใครแตะเกิน 1 ปี Firestore TTL ลบให้เอง (ตั้ง policy เองใน Google Cloud console, field exp)
@@ -5684,7 +5684,21 @@ function glMissAsk(P){const ms=glMiss(P);if(!ms.length)return;const sig='m'+ms.m
     dlg(LN(`🗑️ ${ms.length} เมืองในแอปไม่มีในรายชื่อหมู่บ้านในเกมแล้ว (อาจโดนยึดหรือลบ)\n`,`🗑️ ${ms.length} towns in the app are no longer in the game village list (conquered or deleted?)\n`)+ms.slice(0,8).map(t=>'• '+t.name+' ('+t.x+'|'+t.y+')').join('\n')+(ms.length>8?'\n…':'')+LN('\n\nลบออกจากแอปไหม? เส้นทางส่งแร่ไปเมืองเหล่านี้ถูกลบด้วย (กู้คืนไม่ได้ ยกเว้นโหลดจากไฟล์ Save)','\n\nDelete them from the app? Routes to these towns are deleted too (no undo, except loading a Save file)'),
       ()=>{const ids=ms.map(t=>t.id);S.towns=S.towns.filter(x=>!ids.includes(x.id));S.towns.forEach(o=>o.exports=o.exports.filter(e=>!ids.includes(e.to)));if(ids.includes(cur))cur=S.towns.length?S.towns[0].id:null;autosave();renderAll();toast(LN('ลบแล้ว '+ids.length+' เมือง','Deleted '+ids.length+' towns'));},LN('ลบเมือง','Delete towns'),true);
     const no=document.getElementById('dlgno');if(no){const o=no.onclick;no.onclick=()=>{if(o)o();window._glSkipM=sig;};}},400);}
-function gameListOffer(tx){if(document.body.classList.contains('shro'))return;let P;try{P=parseGameList(tx);}catch(e){return;}if(!P)return;const ch=gameListPlan(P);if(!ch.n)return;if(!ch.ren.length&&!ch.mv.length&&!ch.ord&&!ch.newF.length&&!ch.renF.length&&!ch.delF.length){glMissAsk(P);return;}
+/* v2.48.1 (ผู้ใช้): วางหน้าแร่/เส้นทางการค้า เจอหมู่บ้านในเกมที่ยังไม่มีในแอป → ถามว่าจะสร้างไหม (ชื่อ พิกัด กลุ่ม ตามเกม) แล้วค่อยทำตามเกมต่อ */
+function glNewT(P){return P.list.filter(v=>!glTown(v));}
+function glNewAsk(P,next){const nw=glNewT(P);if(!nw.length){next();return;}const sig='n'+nw.map(v=>v.x+'|'+v.y).join(',');if(window._glSkipN===sig){next();return;}
+  setTimeout(()=>{if(document.querySelector('#dlg.on')){next();return;}window._dlgRaw=true;
+    dlg(LN(`🆕 เจอหมู่บ้านในเกมที่ยังไม่มีในแอป ${nw.length} หมู่บ้าน\n`,`🆕 ${nw.length} villages in the game are not in the app yet\n`)+nw.slice(0,10).map(v=>'• '+v.name+' ('+v.x+'|'+v.y+')'+(v.g?' · '+v.g:'')).join('\n')+(nw.length>10?'\n…':'')+LN('\n\nสร้างเป็นเมืองในแอปเลยไหม? (ชื่อ พิกัด และกลุ่มตามเกม · เริ่มเป็นเมืองแร่ เปิดฝึกทหารทีหลังได้)','\n\nCreate them as towns in the app? (name, coordinates and group as in the game · they start as resource towns, turn on troop training later)'),
+      ()=>{glCreate(P,nw);toast(LN('สร้างเมืองใหม่ '+nw.length+' เมือง','Created '+nw.length+' towns'));next();},LN('สร้างเมือง','Create towns'),false);
+    const no=document.getElementById('dlgno');if(no){const o=no.onclick;no.onclick=()=>{if(o)o();window._glSkipN=sig;next();};}},350);}
+function glCreate(P,nw){const cnt={};S.towns.forEach(t=>{if(t.tribe)cnt[t.tribe]=(cnt[t.tribe]||0)+1;});const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  S.folders=S.folders||[];if(S.nextFid==null)S.nextFid=1+Math.max(0,...S.folders.map(f=>f.id));const mp=P.hasG?glMap(P):{};
+  nw.forEach(v=>{const t=newTown('ore');t.name=v.name;t.x=v.x;t.y=v.y;
+    const r=typeof MP!=='undefined'&&MP.rows&&MP.rows.find(q=>q.x===v.x&&q.y===v.y),tr=r&&MAP_TRIBE[r.tribe];t.tribe=tr&&TRIBES[tr]?tr:(main&&TRIBES[main]?main:t.tribe);if(r){t.vid=r.vid;if(r.pop)t.pop=r.pop;}
+    if(P.hasG&&v.g){let f=mp[v.g]||S.folders.find(q=>q.name===v.g);if(!f){const id=S.nextFid++;f={id,name:v.g,color:FCOLORS[(id-1)%FCOLORS.length],closed:false};S.folders.push(f);}mp[v.g]=f;t.folder=f.id;}
+    S.towns.push(t);});autosave();renderAll();}
+function gameListOffer(tx){if(document.body.classList.contains('shro'))return;let P;try{P=parseGameList(tx);}catch(e){return;}if(!P)return;glNewAsk(P,()=>gameListOffer2(P));}
+function gameListOffer2(P){const ch=gameListPlan(P);if(!ch.n)return;if(!ch.ren.length&&!ch.mv.length&&!ch.ord&&!ch.newF.length&&!ch.renF.length&&!ch.delF.length){glMissAsk(P);return;}
   const sig=JSON.stringify(P.list.map(v=>[v.name,v.x,v.y,v.g]));if(window._glSkip===sig){glMissAsk(P);return;}
   const ln=[];if(ch.ren.length)ln.push(LN(`✏️ เปลี่ยนชื่อ ${ch.ren.length} เมือง`,`✏️ rename ${ch.ren.length} towns`)+(ch.ren.length<=4?': '+ch.ren.map(v=>v.t.name+' → '+v.name).join(', '):''));
   if(ch.renF.length)ln.push(LN(`🏷️ เปลี่ยนชื่อกลุ่ม ${ch.renF.length} (สีเดิม): `,`🏷️ rename ${ch.renF.length} groups (same colour): `)+ch.renF.map(r=>r[0]+' → '+r[1]).join(', '));
